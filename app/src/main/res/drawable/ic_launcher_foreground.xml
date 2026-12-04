@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bread slice with note lines -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- crust -->
+    <path
+        android:fillColor="#B5651D"
+        android:pathData="M54,28 C70,28 80,35 80,45 C80,50 77,53 74,54 L74,78 C74,81 72,83 69,83 L39,83 C36,83 34,81 34,78 L34,54 C31,53 28,50 28,45 C28,35 38,28 54,28 Z" />
+    <!-- crumb -->
+    <path
+        android:fillColor="#FFF4DC"
+        android:pathData="M54,32 C67,32 76,37 76,45 C76,48.5 73.5,50.5 70,51 L70,77 C70,78.5 69,79 68,79 L40,79 C39,79 38,78.5 38,77 L38,51 C34.5,50.5 32,48.5 32,45 C32,37 41,32 54,32 Z" />
+    <!-- note lines -->
+    <path
+        android:fillColor="#B5651D"
+        android:pathData="M44,56 h20 v3 h-20 z M44,63 h20 v3 h-20 z M44,70 h13 v3 h-13 z" />
+</vector>
