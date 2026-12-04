@@ -1,0 +1,22 @@
+# Gradle / Kotlin
+.gradle/
+.kotlin/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Android Studio
+*.iml
+.idea/
+
+# Yerel ayarlar (SDK yolu vb.)
+local.properties
+
+# İmza anahtarları
+*.jks
+*.keystore
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
