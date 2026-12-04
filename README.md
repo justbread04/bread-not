@@ -1,0 +1,99 @@
+# 🍞 Bread not
+
+Görevlerini, rutinlerini ve hedeflerini tek yerde toplayan sade bir Android uygulaması.
+
+Fikir basit: uygulamayı açtığında **Bugün** ekranı sana ne yapman gerektiğini söyler. Rutinlerin 🔥 seri tutar, büyük hedeflerin küçük adımlarla ilerler, pazar akşamı haftanın kısa bir özetini alırsın.
+
+> Kotlin ve Jetpack Compose ile yazıldı. Tamamen çevrimdışı çalışır: bütün veriler cihazda (Room/SQLite) durur. Hesap, sunucu ya da reklam yoktur.
+
+---
+
+## Özellikler
+
+### 🏠 Bugün
+- **Tek "Ekle" butonu** her şey için. "Ne zaman?" sorusuna göre davranır:
+  - 📌 **Bugün**: bugün görünür. Bitmezse ertesi gün kırmızıyla, "gecikti" olarak en üstte kalır.
+  - ⏳ **Birkaç gün içinde**: 1–7 gün sonrası için son tarih. O güne kadar her gün Bugün'de, kalan günle görünür.
+  - 📅 **İleri tarih**: günü gelene kadar **Yaklaşan** listesinde bekler, günü gelince Bugün'e düşer.
+  - 🎯 **Tarihsiz**: acelesi olmayan iş. Bitirene kadar Bugün'de durur.
+  - 🔁 **Tekrarlı**: rutin. Her gün, belirli günler, birkaç günde bir ya da haftada X kez olabilir.
+- **Takip şekilleri**
+  - ✔ Bitti işareti
+  - 🔢 Günlük miktar: rutinlerde "bugün kaç sayfa?" gibi
+  - 📈 Toplam hedef: görevlerde "300 sayfa" gibi, ilerleme çubuğuyla
+- **🔥 Seri sayacı**: rutinler art arda günleri (ya da haftaları) sayar. Kaçırılan bir gün dondurma hakkıyla korunabilir.
+- Bir öğeye dokununca düzenleme ekranı açılır. Silme de oradadır.
+
+### 🎯 Hedefler
+- **Esnek hedef kartı.** Zorunlu olan tek şey ad. Adımlar, son tarih, sayı hedefi (ör. *120 / 300 sayfa*) ve bağlı rutinler isteğe bağlıdır. Doldurmadığın alan kartta hiç görünmez.
+- **"Bugün yap"**: hangi adımlar üzerinde çalışacağını sen seçersin. Sadece seçtiğin adımlar Bugün ekranına, hedefin etiketiyle düşer.
+- **Otomatik tamamlama**: bütün adımlar bitince ya da sayıya ulaşınca "🎉 Hedefi tamamladın mı?" diye sorar. Evet dersen hedef 📦 arşive gider.
+- Bağlı rutinlerin serisi hedef kartında görünür.
+
+### 📊 Özet
+- Haftanın bitirilen görevleri ve rutinlerin nasıl gittiği
+- En uzun aktif serin, miktarlı rutinlerin günlük ortalaması
+- **Haftalık hedef değerlendirmesi**: ✅ ilerledi / ⏸ durdu (7 gündür ilerleme yoksa)
+
+### 🔔 Bildirimler
+- Belirlediğin saatte rutin hatırlatması
+- Akşam 21:00'de "🔥 Serin bozulmak üzere" uyarısı
+- Pazar akşamı haftalık özet bildirimi (duran hedefler dahil)
+
+---
+
+## Teknolojiler
+
+| Alan | Kullanılan |
+|---|---|
+| Dil | Kotlin |
+| Arayüz | Jetpack Compose, Material 3 |
+| Gezinme | Navigation Compose |
+| Veri | Room (SQLite) + KSP, sürümlü şema ve AutoMigration |
+| Arka plan | WorkManager (15 dakikada bir kontrol) |
+| Mimari | Repository + ViewModel + `StateFlow`/`combine` |
+| Test | JUnit 4 (seri ve hedef mantığı) |
+
+- **minSdk** 26 (Android 8.0), **targetSdk** 37
+- Java 17
+
+## Proje yapısı
+
+```
+app/src/main/java/com/breadnot/app/
+├── data/      Room tabloları, DAO, veritabanı, Repository, Prefs
+├── domain/    Saf mantık: seriler, hedefler, görevler, biçimlendirme, renkler
+├── ui/
+│   ├── today/    Bugün ekranı, Ekle sayfası, rutin bileşenleri
+│   ├── goals/    Hedef listesi, hedef detayı, hedef sayfası
+│   ├── summary/  Haftalık özet
+│   └── theme/    Material 3 teması
+└── work/      CheckWorker (hatırlatma, seri uyarısı, pazar özeti), Notifier
+app/schemas/   Room şema geçmişi (v1 → v6)
+```
+
+## Derleme ve çalıştırma
+
+Gerekenler: güncel bir **Android Studio** ve Android SDK.
+
+```bash
+git clone https://github.com/justbread04/bread-not.git
+cd bread-not
+./gradlew assembleDebug        # APK oluşturur
+./gradlew installDebug         # bağlı cihaza ya da emülatöre kurar
+./gradlew testDebugUnitTest    # birim testlerini çalıştırır
+```
+
+Ya da klasörü Android Studio'da açıp **Run ▶**'a bas.
+
+> İlk açılışta bildirim izni istenir (Android 13+). Hatırlatmalar ve haftalık özet için gereklidir.
+
+## Yol haritası (v2 fikirleri)
+
+- Hedeflerde % ilerleme çubuğu
+- Takvim / zaman çizelgesi görünümü
+- "Plandan geride kaldın" uyarısı
+
+---
+
+Kişisel proje. Geri bildirim ve öneriler memnuniyetle karşılanır. 🙌
