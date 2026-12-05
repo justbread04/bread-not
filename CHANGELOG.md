@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## v1.5.1 — 2026-12-05
+- Kod temizliği: iki ayrı tarih seçme penceresi tek ortak parçada birleşti, tekrar eden gri açıklama yazıları ortak `Hint` ile çiziliyor, kullanılmayan importlar ve gereksiz `mipmap-anydpi-v26` klasörü kaldırıldı. Görünüşte değişiklik yok.
+- README güncel özelliklere göre yenilendi.
+
 ## v1.5.0 — 2026-12-05
 - **⚙️ Ayarlar sayfası:** Bugün, Hedefler ve Özet başlıklarının sağ üstündeki ⚙️ ikonundan açılır.
   - **Görünüm:** Tema (Sistem / Açık / Koyu) ve 🎨 Renkler. Palet seçimi Özet'ten buraya taşındı.

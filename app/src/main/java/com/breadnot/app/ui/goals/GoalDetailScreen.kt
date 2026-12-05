@@ -51,6 +51,7 @@ import com.breadnot.app.data.GoalStep
 import com.breadnot.app.domain.AppColors
 import com.breadnot.app.domain.Fmt
 import com.breadnot.app.domain.Goals
+import com.breadnot.app.ui.Hint
 import com.breadnot.app.ui.SectionCard
 import com.breadnot.app.ui.appViewModel
 import com.breadnot.app.ui.today.AmountDialog
@@ -128,10 +129,8 @@ fun GoalDetailScreen(goalId: Long, onBack: () -> Unit, onEdit: (Goal) -> Unit) {
                         )
                         TextButton(onClick = { submitStep() }, enabled = newStep.isNotBlank()) { Text("Ekle") }
                     }
-                    Text(
+                    Hint(
                         "📌 Bugün dediğin adım Bugün ekranına düşer, bitirene kadar orada kalır.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -173,10 +172,8 @@ fun GoalDetailScreen(goalId: Long, onBack: () -> Unit, onEdit: (Goal) -> Unit) {
                             StreakFlame(info)
                         }
                     }
-                    Text(
+                    Hint(
                         "Rutini her gün Bugün ekranından işaretlersin.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

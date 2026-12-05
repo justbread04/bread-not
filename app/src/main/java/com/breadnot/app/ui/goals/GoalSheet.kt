@@ -13,18 +13,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -42,14 +38,13 @@ import androidx.compose.ui.unit.sp
 import com.breadnot.app.data.Goal
 import com.breadnot.app.domain.Fmt
 import com.breadnot.app.ui.ConfirmDialog
+import com.breadnot.app.ui.DayPickerDialog
 import com.breadnot.app.ui.repository
-import com.breadnot.app.ui.today.Hint
-import com.breadnot.app.ui.today.Label
+import com.breadnot.app.ui.Hint
+import com.breadnot.app.ui.Label
 import com.breadnot.app.ui.today.UnitChips
 import kotlinx.coroutines.launch
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 
 /**
  * Hedef ekleme/düzenleme. Zorunlu olan tek şey ad; son tarih, sayı ve bağlı rutinler isteğe bağlı.
@@ -167,23 +162,12 @@ fun GoalSheet(goal: Goal?, onDismiss: () -> Unit, onSaved: (id: Long, message: S
     }
 
     if (pickDate) {
-        val state = rememberDatePickerState(
-            initialSelectedDateMillis = (due ?: today.plusMonths(1)).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
-            selectableDates = object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long): Boolean =
-                    !Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate().isBefore(today)
-            },
+        DayPickerDialog(
+            initial = due ?: today.plusMonths(1),
+            earliest = today,
+            onPick = { due = it },
+            onDismiss = { pickDate = false },
         )
-        DatePickerDialog(
-            onDismissRequest = { pickDate = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    state.selectedDateMillis?.let { due = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() }
-                    pickDate = false
-                }) { Text("Tamam") }
-            },
-            dismissButton = { TextButton(onClick = { pickDate = false }) { Text("Vazgeç") } },
-        ) { DatePicker(state) }
     }
 
     if (confirmDelete && goal != null) {

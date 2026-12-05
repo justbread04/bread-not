@@ -14,13 +14,14 @@ Fikir basit: uygulamayı açtığında **Bugün** ekranı sana ne yapman gerekti
 - **Tek "Ekle" butonu** her şey için. "Ne zaman?" sorusuna göre davranır:
   - 📌 **Bugün**: bugün görünür. Bitmezse ertesi gün kırmızıyla, "gecikti" olarak en üstte kalır.
   - ⏳ **Birkaç gün içinde**: 1–7 gün sonrası için son tarih. O güne kadar her gün Bugün'de, kalan günle görünür.
-  - 📅 **İleri tarih**: günü gelene kadar **Yaklaşan** listesinde bekler, günü gelince Bugün'e düşer.
+  - 📅 **İleri tarih**: günü gelene kadar **Yaklaşan** listesinde bekler, günü gelince Bugün'e düşer. Toplam hedefle seçilirse son tarih olur (ör. "31 Aralık'a kadar 1300 şınav").
   - 🎯 **Tarihsiz**: acelesi olmayan iş. Bitirene kadar Bugün'de durur.
   - 🔁 **Tekrarlı**: rutin. Her gün, belirli günler, birkaç günde bir ya da haftada X kez olabilir.
 - **Takip şekilleri**
   - ✔ Bitti işareti
   - 🔢 Günlük miktar: rutinlerde "bugün kaç sayfa?" gibi
-  - 📈 Toplam hedef: görevlerde "300 sayfa" gibi, ilerleme çubuğuyla
+  - 📈 Toplam hedef: görevlerde "300 sayfa" gibi, ilerleme çubuğuyla. Son tarih varsa her gün **günlük pay** gösterilir ("Bugün 30 / 49 şınav"); pay dolunca o gün ✓ bitti sayılır.
+- **⏱ Ortalama süre**: rutinlere dakika girilebilir, Bugün'de "Her gün · ⏱ 15 dk" diye görünür.
 - **🔥 Seri sayacı**: rutinler art arda günleri (ya da haftaları) sayar. Kaçırılan bir gün dondurma hakkıyla korunabilir.
 - Bir öğeye dokununca düzenleme ekranı açılır. Silme de oradadır.
 
@@ -34,6 +35,13 @@ Fikir basit: uygulamayı açtığında **Bugün** ekranı sana ne yapman gerekti
 - Haftanın bitirilen görevleri ve rutinlerin nasıl gittiği
 - En uzun aktif serin, miktarlı rutinlerin günlük ortalaması
 - **Haftalık hedef değerlendirmesi**: ✅ ilerledi / ⏸ durdu (7 gündür ilerleme yoksa)
+
+### ⚙️ Ayarlar
+Her sekmenin sağ üstündeki ⚙️ ikonundan açılır.
+- **Tema:** Sistem / Açık / Koyu
+- **🎨 Renkler:** açık temada *Odak ve Dopamin* ya da *Zihinsel Dinginlik*, koyu temada *Gece ve Minimal* ya da *Yüksek Enerji*
+- **Yazı boyutu:** Küçük / Orta / Büyük
+- **Hakkında:** sürüm ve GitHub linki
 
 ### 🔔 Bildirimler
 - Belirlediğin saatte rutin hatırlatması
@@ -74,14 +82,15 @@ Değişiklikler için [CHANGELOG.md](CHANGELOG.md), sıradaki işler için [BACK
 ```
 app/src/main/java/com/breadnot/app/
 ├── data/      Room tabloları, DAO, veritabanı, Repository, Prefs
-├── domain/    Saf mantık: seriler, hedefler, görevler, biçimlendirme, renkler
+├── domain/    Saf mantık: seriler, hedefler, görevler, biçimlendirme, renk paletleri, görünüm ayarları
 ├── ui/
 │   ├── today/    Bugün ekranı, Ekle sayfası, rutin bileşenleri
 │   ├── goals/    Hedef listesi, hedef detayı, hedef sayfası
 │   ├── summary/  Haftalık özet
-│   └── theme/    Material 3 teması
+│   ├── settings/ Ayarlar ve palet seçici
+│   └── theme/    Paletten Material 3 teması
 └── work/      CheckWorker (hatırlatma, seri uyarısı, pazar özeti), Notifier
-app/schemas/   Room şema geçmişi (v1 → v6)
+app/schemas/   Room şema geçmişi (v1 → v8)
 ```
 
 ## Derleme ve çalıştırma

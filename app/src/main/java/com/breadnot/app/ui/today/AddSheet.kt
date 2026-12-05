@@ -14,20 +14,16 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -48,11 +44,12 @@ import com.breadnot.app.data.Habit
 import com.breadnot.app.data.Todo
 import com.breadnot.app.domain.Fmt
 import com.breadnot.app.ui.ConfirmDialog
+import com.breadnot.app.ui.DayPickerDialog
+import com.breadnot.app.ui.Hint
+import com.breadnot.app.ui.Label
 import com.breadnot.app.ui.repository
-import kotlinx.coroutines.launch
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
+import kotlinx.coroutines.launch
 
 /** Ekle düğmesinin neyi açtığı: yeni kayıt ya da var olan bir görevi/rutini düzenleme. */
 sealed interface AddTarget {
@@ -361,26 +358,12 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
     }
 
     if (pickDate) {
-        val state = rememberDatePickerState(
-            initialSelectedDateMillis = laterDay.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
-            selectableDates = object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long): Boolean =
-                    Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate().isAfter(today)
-            },
+        DayPickerDialog(
+            initial = laterDay,
+            earliest = today.plusDays(1),
+            onPick = { laterDay = it; whenTouched = true },
+            onDismiss = { pickDate = false },
         )
-        DatePickerDialog(
-            onDismissRequest = { pickDate = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    state.selectedDateMillis?.let {
-                        laterDay = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
-                        whenTouched = true
-                    }
-                    pickDate = false
-                }) { Text("Tamam") }
-            },
-            dismissButton = { TextButton(onClick = { pickDate = false }) { Text("Vazgeç") } },
-        ) { DatePicker(state) }
     }
 
     if (pickTime) {
@@ -477,11 +460,3 @@ internal fun UnitChips(unit: String, onUnit: (String) -> Unit) {
         units.forEach { u -> FilterChip(unit == u, { onUnit(u) }, { Text(u) }) }
     }
 }
-
-@Composable
-internal fun Label(text: String) =
-    Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-
-@Composable
-internal fun Hint(text: String) =
-    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

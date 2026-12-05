@@ -35,6 +35,7 @@ import com.breadnot.app.domain.Fmt
 import com.breadnot.app.domain.GoalView
 import com.breadnot.app.domain.Goals
 import com.breadnot.app.domain.Streaks
+import com.breadnot.app.ui.Hint
 import com.breadnot.app.ui.ScreenTitle
 import com.breadnot.app.ui.SectionCard
 import com.breadnot.app.ui.appViewModel
@@ -232,14 +233,12 @@ private fun GoalsWeekCard(goals: List<GoalReview>) {
             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(g.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                    Text(
+                    Hint(
                         when {
                             g.stalledDays != null -> "${g.stalledDays} gündür ilerleme yok"
                             g.progress != null -> g.progress
                             else -> "Bu hafta henüz ilerleme yok"
                         },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 when {
@@ -314,15 +313,13 @@ private fun AmountCard(a: AmountSummary) {
         }
         Spacer(Modifier.height(8.dp))
         val diff = a.week.dailyAvg - a.lastWeek.dailyAvg
-        Text(
+        Hint(
             when {
                 a.lastWeek.days == 0 -> "Günlük ortalama = toplam ÷ gün sayısı (girmediğin günler 0 sayılır)."
                 diff > 0.05 -> "▲ Geçen haftadan günde ${Fmt.decimal(diff)} ${a.unit} fazla. Harika! 🚀"
                 diff < -0.05 -> "▼ Geçen haftadan günde ${Fmt.decimal(-diff)} ${a.unit} az. Bugün telafi edebilirsin."
                 else -> "Geçen haftayla aynı tempodasın."
             },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
