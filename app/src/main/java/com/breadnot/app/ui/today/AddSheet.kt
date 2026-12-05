@@ -312,15 +312,6 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(5, 10, 15, 30, 60).forEach { n ->
-                        FilterChip(
-                            selected = minutes == n.toString(),
-                            onClick = { minutes = if (minutes == n.toString()) "" else n.toString() },
-                            label = { Text("$n dk") },
-                        )
-                    }
-                }
                 Hint("İsteğe bağlı. Bugün ekranında rutinin altında görünür.")
             }
 

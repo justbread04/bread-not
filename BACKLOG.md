@@ -16,5 +16,6 @@ _(henüz yok)_
 
 ## ✅ Yapılanlar
 - v1.2.0: Rutinlere ortalama süre (dk)
+- v1.2.1: Hazır dakika düğmeleri kaldırıldı
 
 Ayrıntılar için bkz. [CHANGELOG.md](CHANGELOG.md)
