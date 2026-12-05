@@ -15,4 +15,6 @@ _(henüz yok)_
 - Verileri dışa aktarma / yedekleme
 
 ## ✅ Yapılanlar
-Bkz. [CHANGELOG.md](CHANGELOG.md)
+- v1.2.0: Rutinlere ortalama süre (dk)
+
+Ayrıntılar için bkz. [CHANGELOG.md](CHANGELOG.md)

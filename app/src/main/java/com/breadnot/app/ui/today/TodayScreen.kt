@@ -206,7 +206,8 @@ fun TodayScreen(onEdit: (AddTarget) -> Unit, onOpenGoal: (Long) -> Unit) {
                             Column(Modifier.weight(1f).clickable { onEdit(AddTarget.EditHabit(r.habit)) }) {
                                 Text(r.habit.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                                 Text(
-                                    if (r.info.weekly) "Bu hafta ${r.info.doneThisWeek}/${r.habit.timesPerWeek}" else r.habit.frequencyText(),
+                                    (if (r.info.weekly) "Bu hafta ${r.info.doneThisWeek}/${r.habit.timesPerWeek}" else r.habit.frequencyText()) +
+                                        (if (r.habit.minutes > 0) " · ⏱ ${r.habit.minutes} dk" else ""),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )

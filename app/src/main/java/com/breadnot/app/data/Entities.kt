@@ -30,6 +30,8 @@ data class Habit(
     @ColumnInfo(defaultValue = "") val unit: String = "",
     /** Bağlı olduğu hedef (serisi hedefin kartında görünür). null = bağlı değil. */
     val goalId: Long? = null,
+    /** Ortalama kaç dakika sürdüğü (kullanıcı girer). 0 = girilmedi. */
+    @ColumnInfo(defaultValue = "0") val minutes: Int = 0,
 )
 
 enum class LogKind { DONE, FROZEN }

@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## v1.2.0 — 2026-12-05
+- Rutinlere **⏱ ortalama süre** eklendi. Eklerken ya da düzenlerken dakikayı yazabilir veya 5 · 10 · 15 · 30 · 60 dk'dan birini seçebilirsin.
+- Süre, Bugün ekranında rutinin altında görünür (ör. "Her gün · ⏱ 15 dk"). Boş bırakılırsa görünmez.
+
 ## v1.1.0 — 2026-12-05
 - Uygulamanın adı **Just Bread** oldu.
 - Özet ekranının en altında sürüm numarası görünüyor.

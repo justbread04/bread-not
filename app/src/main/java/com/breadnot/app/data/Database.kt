@@ -128,7 +128,7 @@ interface GoalDao {
 
 @Database(
     entities = [Habit::class, HabitLog::class, Todo::class, Goal::class, GoalStep::class, GoalEntry::class],
-    version = 6,
+    version = 7,
     exportSchema = true,
     // 2: takviyeler (habits'e yeni sütunlar + dose_logs). Mevcut veriler korunur.
     // 3: giderler kaldırıldı (tablolar silinir), yapılacaklar ve seri miktarı (ör. sayfa) eklendi.
@@ -141,6 +141,7 @@ interface GoalDao {
         AutoMigration(from = 4, to = 5, spec = DropNotes::class),
         // 6: hedefler (adımlar, girilen sayılar) ve rutinin bağlı olduğu hedef.
         AutoMigration(from = 5, to = 6),
+        AutoMigration(from = 6, to = 7),
     ],
 )
 abstract class AppDatabase : RoomDatabase() {

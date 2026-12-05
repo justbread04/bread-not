@@ -139,6 +139,7 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
     }
     var unit by remember { mutableStateOf(habit?.unit ?: todo?.unit ?: "") }
     var goal by remember { mutableStateOf(todo?.target?.takeIf { it > 0 }?.toString() ?: "") }
+    var minutes by remember { mutableStateOf(habit?.minutes?.takeIf { it > 0 }?.toString() ?: "") }
     var confirmDelete by remember { mutableStateOf(false) }
 
     val goalN = goal.toIntOrNull()?.takeIf { it > 0 }
@@ -159,6 +160,7 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
                     intervalDays = if (frequency == Frequency.INTERVAL) interval else 1,
                     reminderMinute = reminder,
                     unit = if (track == Track.DAILY_AMOUNT) unit.trim() else "",
+                    minutes = minutes.toIntOrNull()?.takeIf { it > 0 } ?: 0,
                 )
             )
             onSaved(if (habit == null) "🔁 Rutin eklendi" else "Kaydedildi")
@@ -295,6 +297,31 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
                             (todo?.takeIf { it.isProgress }?.let { " Şu an: ${it.progress}." } ?: "")
                     )
                 }
+            }
+
+            // ---- Ortalama süre (sadece rutinlerde) ----
+            if (whenMode == When.REPEAT) {
+                Label("⏱ Ortalama süre")
+                OutlinedTextField(
+                    value = minutes,
+                    onValueChange = { minutes = it.filter(Char::isDigit).take(3) },
+                    label = { Text("Dakika") },
+                    placeholder = { Text("ör. 20") },
+                    suffix = { Text("dk") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(5, 10, 15, 30, 60).forEach { n ->
+                        FilterChip(
+                            selected = minutes == n.toString(),
+                            onClick = { minutes = if (minutes == n.toString()) "" else n.toString() },
+                            label = { Text("$n dk") },
+                        )
+                    }
+                }
+                Hint("İsteğe bağlı. Bugün ekranında rutinin altında görünür.")
             }
 
             // ---- Hatırlatıcı (sadece rutinlerde) ----
