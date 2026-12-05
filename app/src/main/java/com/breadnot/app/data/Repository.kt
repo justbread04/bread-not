@@ -32,9 +32,19 @@ class Repository(db: AppDatabase, val prefs: Prefs) {
         todos.update(todo.copy(done = done, doneDay = if (done) LocalDate.now().toEpochDay() else null))
     }
 
-    /** Toplam hedefe miktar ekler (ör. +25 sayfa). Hedefe ulaşınca görev biter. */
+    /** Toplam hedefe miktar ekler (ör. +25 sayfa). Bugün girilen miktar da ayrıca tutulur. Hedefe ulaşınca görev biter. */
     suspend fun addProgress(todo: Todo, amount: Int) {
-        todos.update(withCompletion(todo.copy(progress = (todo.progress + amount).coerceAtLeast(0))))
+        val day = LocalDate.now().toEpochDay()
+        val before = if (todo.amountDay == day) todo.dayAmount else 0
+        todos.update(
+            withCompletion(
+                todo.copy(
+                    progress = (todo.progress + amount).coerceAtLeast(0),
+                    dayAmount = (before + amount).coerceAtLeast(0),
+                    amountDay = day,
+                )
+            )
+        )
     }
 
     private fun withCompletion(t: Todo): Todo {

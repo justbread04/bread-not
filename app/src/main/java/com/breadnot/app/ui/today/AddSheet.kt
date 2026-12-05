@@ -78,6 +78,21 @@ private enum class Track(val label: String) {
 private fun When.tracks(): List<Track> =
     if (this == When.REPEAT) listOf(Track.CHECK, Track.DAILY_AMOUNT) else listOf(Track.CHECK, Track.TOTAL)
 
+/** Son tarih belliyse " Günde ~50 şınav." gibi tahmini günlük pay. */
+private fun quotaHint(goal: Int?, done: Int, w: When, todayKey: Long, soonDays: Int, laterDay: LocalDate, unit: String): String? {
+    val n = goal ?: return null
+    val due = when (w) {
+        When.TODAY -> todayKey
+        When.SOON -> todayKey + soonDays
+        When.LATER -> laterDay.toEpochDay()
+        else -> return null
+    }
+    val days = (due - todayKey + 1).toInt()
+    val left = n - done
+    if (left <= 0 || days <= 1) return null
+    return " Günde ~${(left + days - 1) / days} ${unit.ifBlank { "birim" }} ($days gün)."
+}
+
 private val units = listOf("sayfa", "dakika", "km", "tekrar", "bölüm")
 
 /**
@@ -107,6 +122,8 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
                 todo.startDay > todayKey -> When.LATER
                 todo.dueDay == null -> When.NO_DATE
                 todo.dueDay <= todayKey -> When.TODAY
+                // Toplam hedefte uzak son tarih "İleri tarih" olarak seçilmiştir.
+                todo.isProgress && todo.dueDay > todayKey + 7 -> When.LATER
                 else -> When.SOON
             }
         )
@@ -117,7 +134,10 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
         mutableIntStateOf(todo?.dueDay?.let { (it - todayKey).toInt() }?.takeIf { it > 0 } ?: 2)
     }
     var laterDay by remember {
-        mutableStateOf(todo?.startDay?.takeIf { it > todayKey }?.let(LocalDate::ofEpochDay) ?: today.plusDays(7))
+        mutableStateOf(
+            (todo?.startDay?.takeIf { it > todayKey } ?: todo?.takeIf { it.isProgress }?.dueDay?.takeIf { it > todayKey })
+                ?.let(LocalDate::ofEpochDay) ?: today.plusDays(7)
+        )
     }
     var pickDate by remember { mutableStateOf(false) }
 
@@ -170,7 +190,8 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
             repo.saveTodo(
                 base.copy(
                     text = text,
-                    startDay = if (keepDates) base.startDay else if (whenMode == When.LATER) laterDay.toEpochDay() else 0,
+                    // Toplam hedefte ileri tarih son tarihtir: görev bugünden başlar, o güne kadar paylaştırılır.
+                    startDay = if (keepDates) base.startDay else if (whenMode == When.LATER && track != Track.TOTAL) laterDay.toEpochDay() else 0,
                     dueDay = if (keepDates) base.dueDay else when (whenMode) {
                         When.TODAY -> todayKey
                         When.SOON -> todayKey + soonDays
@@ -241,7 +262,10 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
                 }
                 When.LATER -> {
                     OutlinedButton(onClick = { pickDate = true }) { Text("📅 ${Fmt.dayLong(laterDay)}") }
-                    Hint("O güne kadar “Yaklaşan”da bekler, günü gelince Bugün'e düşer.")
+                    Hint(
+                        if (track == Track.TOTAL) "Son tarih. Bugünden başlar, o güne kadar her gün payını gösterir."
+                        else "O güne kadar “Yaklaşan”da bekler, günü gelince Bugün'e düşer."
+                    )
                 }
                 When.NO_DATE -> Hint("Acelesi olmayan hedef. Bitirene kadar Bugün'de durur.")
                 When.REPEAT -> RepeatOptions(
@@ -294,6 +318,7 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
                     UnitChips(unit) { unit = it }
                     Hint(
                         "Her gün yaptığın kadarını eklersin, toplam ${goalN ?: "…"} ${unit.ifBlank { "birim" }} olunca biter." +
+                            (quotaHint(goalN, todo?.progress ?: 0, whenMode, todayKey, soonDays, laterDay, unit) ?: "") +
                             (todo?.takeIf { it.isProgress }?.let { " Şu an: ${it.progress}." } ?: "")
                     )
                 }

@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## v1.3.0 — 2026-12-05
+- **Son tarihli toplam hedef:** Ekle → 📅 İleri tarih + 📈 Toplam hedef ile "31 Aralık'a kadar 1300 şınav" gibi hedefler eklenebiliyor. Görev hemen Bugün'de görünür, eklerken "Günde ~49 şınav (27 gün)" diye tahmin gösterir.
+- **Günlük pay:** Bugün ekranında "Bugün 30 / 49 şınav" yazar. Pay her gün kalan miktar ÷ kalan gün olarak yeniden hesaplanır: bir gün atlarsan biraz artar, fazla yaparsan azalır.
+- Günlük pay dolunca görev o gün için ✓ bitti sayılır ("✓ Bugünlük tamam") ve üstteki "X / Y bitti" sayısına katılır. Ertesi gün yeni pay başlar.
+
 ## v1.2.1 — 2026-12-05
 - Ortalama süre alanının altındaki hazır 5 · 10 · 15 · 30 · 60 dk düğmeleri kaldırıldı; süre sadece elle yazılıyor.
 

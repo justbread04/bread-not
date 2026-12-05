@@ -64,6 +64,10 @@ data class Todo(
     @ColumnInfo(defaultValue = "0") val target: Int = 0,
     /** Şimdiye kadar girilen toplam miktar. */
     @ColumnInfo(defaultValue = "0") val progress: Int = 0,
+    /** [amountDay] günü girilen miktar; günlük payın ne kadarının yapıldığını gösterir. */
+    @ColumnInfo(defaultValue = "0") val dayAmount: Int = 0,
+    /** [dayAmount]'un ait olduğu gün (epochDay). */
+    @ColumnInfo(defaultValue = "0") val amountDay: Long = 0,
 ) {
     val isProgress: Boolean get() = target > 0
 }

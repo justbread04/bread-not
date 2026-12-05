@@ -145,7 +145,7 @@ fun TodayScreen(onEdit: (AddTarget) -> Unit, onOpenGoal: (Long) -> Unit) {
     val ask by vm.askComplete.collectAsStateWithLifecycle()
     val today = s.today
     val total = s.tasks.size + s.steps.size + s.routines.size
-    val done = s.tasks.count { it.done } + s.steps.count { it.first.done } + s.routines.count { it.info.doneToday }
+    val done = s.tasks.count { Todos.doneForToday(it, today) } + s.steps.count { it.first.done } + s.routines.count { it.info.doneToday }
 
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -176,11 +176,11 @@ fun TodayScreen(onEdit: (AddTarget) -> Unit, onOpenGoal: (Long) -> Unit) {
         if (s.tasks.isNotEmpty() || s.steps.isNotEmpty()) {
             item {
                 SectionCard(accent = AppColors.todoColor) {
-                    val left = s.tasks.count { !it.done } + s.steps.count { !it.first.done }
+                    val left = s.tasks.count { !Todos.doneForToday(it, today) } + s.steps.count { !it.first.done }
                     Header("📌 Yapılacaklar", if (left == 0) "🎉 hepsi bitti" else "$left kaldı")
                     Spacer(Modifier.height(4.dp))
                     // Sıra: bitmemiş görevler, seçilen adımlar, en altta bugün bitenler.
-                    val (open, closed) = s.tasks.partition { !it.done }
+                    val (open, closed) = s.tasks.partition { !Todos.doneForToday(it, today) }
                     (open.map { it to null } + s.steps.map { null to it } + closed.map { it to null }).forEach { (t, step) ->
                         if (t != null) {
                             TaskRow(t, today, onToggle = { vm.toggle(t) }, onProgress = { vm.addProgress(t, it) }, onEdit = { onEdit(AddTarget.EditTodo(t)) })
@@ -298,7 +298,10 @@ private fun TaskRow(t: Todo, today: LocalDate, onToggle: () -> Unit, onProgress:
     var ask by remember { mutableStateOf(false) }
     val late = Todos.bucket(t, today) == TodoBucket.OVERDUE
     val color = if (late) AppColors.lateColor else AppColors.todoColor
-    val bg by animateColorAsState(if (t.done) color else Color.Transparent, label = "todo")
+    val quota = Todos.dailyQuota(t, today)
+    val todayN = Todos.todayAmount(t, today)
+    val dayDone = Todos.dailyDone(t, today)
+    val bg by animateColorAsState(if (t.done || dayDone) color else Color.Transparent, label = "todo")
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier.size(32.dp).clip(CircleShape).background(bg, CircleShape).border(2.dp, color, CircleShape)
@@ -309,7 +312,7 @@ private fun TaskRow(t: Todo, today: LocalDate, onToggle: () -> Unit, onProgress:
             contentAlignment = Alignment.Center,
         ) {
             when {
-                t.done -> Text("✓", color = Color.White, fontWeight = FontWeight.Bold)
+                t.done || dayDone -> Text("✓", color = Color.White, fontWeight = FontWeight.Bold)
                 t.isProgress -> Text("+", color = color, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             }
         }
@@ -333,6 +336,15 @@ private fun TaskRow(t: Todo, today: LocalDate, onToggle: () -> Unit, onProgress:
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (quota != null) {
+                    Text(
+                        if (dayDone) "✓ Bugünlük tamam ($todayN / $quota ${t.unit})".replace(" )", ")")
+                        else "Bugün $todayN / $quota ${t.unit}".trimEnd(),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (dayDone) AppColors.goodColor else color,
+                    )
+                }
             }
             if (!t.done) Todos.dueText(t, today)?.let {
                 Text(
@@ -347,7 +359,8 @@ private fun TaskRow(t: Todo, today: LocalDate, onToggle: () -> Unit, onProgress:
     if (ask) {
         AmountDialog(
             title = t.text,
-            question = "Bugün kaç ${t.unit} ekleyelim? (${t.progress} / ${t.target})",
+            question = "Bugün kaç ${t.unit} ekleyelim? (${t.progress} / ${t.target}" +
+                (quota?.let { " · bugünkü pay $todayN / $it" } ?: "") + ")",
             unit = t.unit,
             initial = 0,
             onSave = { ask = false; onProgress(it) },
