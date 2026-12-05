@@ -42,6 +42,18 @@ Fikir basit: uygulamayı açtığında **Bugün** ekranı sana ne yapman gerekti
 
 ---
 
+## 📲 İndir
+
+En son sürümün APK dosyası [Releases](https://github.com/justbread04/bread-not/releases/latest) sayfasında.
+
+1. Telefondan `JustBread-vX.Y.Z.apk` dosyasını indir.
+2. Açınca Android "bilinmeyen kaynaklardan yükleme" izni ister: tarayıcına bu izni bir kez ver.
+3. **Yükle**'ye bas. Önceki sürüm kuruluysa üstüne güncellenir, verilerin kalır.
+
+Değişiklikler için [CHANGELOG.md](CHANGELOG.md), sıradaki işler için [BACKLOG.md](BACKLOG.md).
+
+---
+
 ## Teknolojiler
 
 | Alan | Kullanılan |

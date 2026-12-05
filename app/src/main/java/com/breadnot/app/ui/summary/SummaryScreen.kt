@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.breadnot.app.BuildConfig
 import com.breadnot.app.data.LogKind
 import com.breadnot.app.data.Repository
 import com.breadnot.app.domain.AmountStats
@@ -218,6 +219,15 @@ fun SummaryScreen() {
                     repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
+        }
+        item {
+            Text(
+                "Just Bread v${BuildConfig.VERSION_NAME}",
+                Modifier.fillMaxWidth().padding(top = 16.dp),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

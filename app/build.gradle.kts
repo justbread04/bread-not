@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -14,12 +16,25 @@ android {
         applicationId = "com.breadnot.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1.0"
+    }
+
+    // keystore.properties git'e girmez; yoksa release APK imzasız kalır.
+    val keystoreFile = rootProject.file("keystore.properties")
+    val signing = keystoreFile.takeIf { it.exists() }?.let { f ->
+        signingConfigs.create("release") {
+            val p = Properties().apply { f.inputStream().use { load(it) } }
+            storeFile = file(p.getProperty("storeFile"))
+            storePassword = p.getProperty("storePassword")
+            keyAlias = p.getProperty("keyAlias")
+            keyPassword = p.getProperty("keyPassword")
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signing
             optimization {
                 enable = false
             }
@@ -31,6 +46,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

@@ -20,3 +20,6 @@ local.properties
 # İşletim sistemi
 .DS_Store
 Thumbs.db
+
+# İmza bilgileri
+keystore.properties
