@@ -1,4 +1,4 @@
-# 🍞 Bread not
+# 🍞 Just Bread
 
 Görevlerini, rutinlerini ve hedeflerini tek yerde toplayan sade bir Android uygulaması.
 

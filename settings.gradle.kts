@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "BreadNot"
+rootProject.name = "Just Bread"
 include(":app")
