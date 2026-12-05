@@ -100,7 +100,7 @@ fun AmountLine(habit: Habit, amount: Int, onAmount: (Int) -> Unit) {
         if (amount > 0) "📏 Bugün $amount ${habit.unit} · değiştir" else "📏 Bugün kaç ${habit.unit}? Gir",
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.SemiBold,
-        color = AppColors.habitColor,
+        color = AppColors.accentColor,
         modifier = Modifier.clickable { ask = true }.padding(vertical = 4.dp),
     )
     if (ask) HabitAmountDialog(habit, amount, onSave = { ask = false; onAmount(it) }, onDismiss = { ask = false })

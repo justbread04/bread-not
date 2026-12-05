@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## v1.4.0 — 2026-12-05
+- **Renk paletleri:** Özet ekranının altındaki 🎨 Renkler kartından seçilir. Telefon açık temadayken **Odak ve Dopamin** ya da **Zihinsel Dinginlik**, koyu temadayken **Gece ve Minimal** ya da **Yüksek Enerji** seçilebilir. Her tema kendi seçimini hatırlar.
+- Uygulama artık renklerini duvar kağıdından (Material You) almıyor; seçili paleti kullanıyor.
+
 ## v1.3.0 — 2026-12-05
 - **Son tarihli toplam hedef:** Ekle → 📅 İleri tarih + 📈 Toplam hedef ile "31 Aralık'a kadar 1300 şınav" gibi hedefler eklenebiliyor. Görev hemen Bugün'de görünür, eklerken "Günde ~49 şınav (27 gün)" diye tahmin gösterir.
 - **Günlük pay:** Bugün ekranında "Bugün 30 / 49 şınav" yazar. Pay her gün kalan miktar ÷ kalan gün olarak yeniden hesaplanır: bir gün atlarsan biraz artar, fazla yaparsan azalır.

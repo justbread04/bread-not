@@ -1,48 +1,43 @@
 package com.breadnot.app.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
+import com.breadnot.app.domain.LocalPalette
+import com.breadnot.app.domain.Palette
+import com.breadnot.app.ui.repository
 
-// Ekmek tonları: Material You desteklemeyen telefonlarda kullanılır.
-private val Light = lightColorScheme(
-    primary = Color(0xFF8A4B14),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFFFDCC0),
-    onPrimaryContainer = Color(0xFF2F1500),
-    secondary = Color(0xFF735A46),
-    secondaryContainer = Color(0xFFFFDCC6),
-    background = Color(0xFFFFF8F4),
-    surface = Color(0xFFFFF8F4),
-    surfaceContainer = Color(0xFFF8ECE3),
-    surfaceContainerHigh = Color(0xFFF2E6DD),
-)
-
-private val Dark = darkColorScheme(
-    primary = Color(0xFFFFB77A),
-    onPrimary = Color(0xFF4C2700),
-    primaryContainer = Color(0xFF6C3A00),
-    onPrimaryContainer = Color(0xFFFFDCC0),
-    secondary = Color(0xFFE2C0A8),
-    secondaryContainer = Color(0xFF5A4231),
-    background = Color(0xFF1A120D),
-    surface = Color(0xFF1A120D),
-    surfaceContainer = Color(0xFF271E18),
-    surfaceContainerHigh = Color(0xFF322822),
-)
+/** Paletin renklerini Material bileşenlerinin (buton, sayfa, sekme çubuğu…) renk şemasına dağıtır. */
+private fun Palette.scheme(): ColorScheme {
+    val base = if (dark) darkColorScheme() else lightColorScheme()
+    val tint = primary.copy(alpha = 0.18f).compositeOver(background)
+    return base.copy(
+        primary = primary, onPrimary = onPrimary,
+        primaryContainer = primary, onPrimaryContainer = onPrimary,
+        secondary = primary, onSecondary = onPrimary,
+        secondaryContainer = tint, onSecondaryContainer = text,
+        background = background, onBackground = text,
+        surface = background, onSurface = text, onSurfaceVariant = muted,
+        surfaceVariant = card, surfaceContainer = card,
+        surfaceContainerLowest = background, surfaceContainerLow = background,
+        surfaceContainerHigh = background, surfaceContainerHighest = card,
+        outline = muted, outlineVariant = track,
+        error = late,
+    )
+}
 
 private val AppShapes = Shapes(
     small = RoundedCornerShape(12.dp),
@@ -66,13 +61,8 @@ private val AppTypography = Typography().run {
 
 @Composable
 fun BreadNotTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
-    val context = LocalContext.current
-    val scheme = when {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-            if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        dark -> Dark
-        else -> Light
+    val palette by repository().prefs.palette(isSystemInDarkTheme()).collectAsState()
+    CompositionLocalProvider(LocalPalette provides palette) {
+        MaterialTheme(colorScheme = palette.scheme(), typography = AppTypography, shapes = AppShapes, content = content)
     }
-    MaterialTheme(colorScheme = scheme, typography = AppTypography, shapes = AppShapes, content = content)
 }

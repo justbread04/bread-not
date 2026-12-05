@@ -18,5 +18,6 @@ _(henüz yok)_
 - v1.2.0: Rutinlere ortalama süre (dk)
 - v1.2.1: Hazır dakika düğmeleri kaldırıldı
 - v1.3.0: Son tarihli toplam hedef ve günlük pay (ör. 1300 şınav)
+- v1.4.0: Açık/koyu temaya göre renk paletleri
 
 Ayrıntılar için bkz. [CHANGELOG.md](CHANGELOG.md)

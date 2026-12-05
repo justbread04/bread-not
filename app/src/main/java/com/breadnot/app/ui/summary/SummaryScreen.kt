@@ -220,6 +220,7 @@ fun SummaryScreen() {
                 }
             }
         }
+        item { PaletteCard() }
         item {
             Text(
                 "Just Bread v${BuildConfig.VERSION_NAME}",
