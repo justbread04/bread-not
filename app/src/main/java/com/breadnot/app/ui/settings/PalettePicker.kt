@@ -1,9 +1,8 @@
-package com.breadnot.app.ui.summary
+package com.breadnot.app.ui.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,39 +14,23 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.breadnot.app.domain.LocalPalette
 import com.breadnot.app.domain.Palette
-import com.breadnot.app.ui.SectionCard
-import com.breadnot.app.ui.repository
 
-/** Telefonun temasına (açık/koyu) uygun iki palet arasından seçim. */
+/** Geçerli temaya (açık/koyu) uygun iki palet; seçili olan çerçeveli. */
 @Composable
-fun PaletteCard() {
-    val prefs = repository().prefs
-    val dark = isSystemInDarkTheme()
-    val selected by prefs.palette(dark).collectAsState()
-
-    SectionCard {
-        Text("🎨 Renkler", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Row(Modifier.padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Palette.forMode(dark).forEach { p ->
-                PaletteOption(p, p == selected, Modifier.weight(1f)) { prefs.setPalette(p) }
-            }
+fun PalettePicker(onPick: (Palette) -> Unit) {
+    val current = LocalPalette.current
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Palette.forMode(current.dark).forEach { p ->
+            PaletteOption(p, p == current, Modifier.weight(1f)) { onPick(p) }
         }
-        Text(
-            if (dark) "Koyu tema için. Telefon açık temadayken diğer iki palet çıkar."
-            else "Açık tema için. Telefon koyu temadayken diğer iki palet çıkar.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

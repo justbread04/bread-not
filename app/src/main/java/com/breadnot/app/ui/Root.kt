@@ -30,6 +30,7 @@ import com.breadnot.app.data.Goal
 import com.breadnot.app.ui.goals.GoalDetailScreen
 import com.breadnot.app.ui.goals.GoalSheet
 import com.breadnot.app.ui.goals.GoalsScreen
+import com.breadnot.app.ui.settings.SettingsScreen
 import com.breadnot.app.ui.summary.SummaryScreen
 import com.breadnot.app.ui.today.AddSheet
 import com.breadnot.app.ui.today.AddTarget
@@ -57,6 +58,7 @@ fun BreadNotRoot(pendingRoute: String?, onRouteHandled: () -> Unit) {
     var sheet by remember { mutableStateOf<AddTarget?>(null) }
     var goalSheet by remember { mutableStateOf<GoalEdit?>(null) }
     val openGoal: (Long) -> Unit = { nav.navigate("goal/$it") { launchSingleTop = true } }
+    val openSettings = { nav.navigate("settings") { launchSingleTop = true } }
 
     LaunchedEffect(pendingRoute) {
         if (pendingRoute != null) {
@@ -100,8 +102,8 @@ fun BreadNotRoot(pendingRoute: String?, onRouteHandled: () -> Unit) {
             startDestination = "today",
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) {
-            composable("today") { TodayScreen(onEdit = { sheet = it }, onOpenGoal = openGoal) }
-            composable("goals") { GoalsScreen(onOpen = openGoal) }
+            composable("today") { TodayScreen(onEdit = { sheet = it }, onOpenGoal = openGoal, onSettings = openSettings) }
+            composable("goals") { GoalsScreen(onOpen = openGoal, onSettings = openSettings) }
             composable("goal/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
                 GoalDetailScreen(
                     goalId = entry.arguments?.getLong("id") ?: 0L,
@@ -109,7 +111,8 @@ fun BreadNotRoot(pendingRoute: String?, onRouteHandled: () -> Unit) {
                     onEdit = { goalSheet = GoalEdit(it) },
                 )
             }
-            composable("summary") { SummaryScreen() }
+            composable("summary") { SummaryScreen(onSettings = openSettings) }
+            composable("settings") { SettingsScreen(onBack = { nav.popBackStack() }) }
         }
     }
 

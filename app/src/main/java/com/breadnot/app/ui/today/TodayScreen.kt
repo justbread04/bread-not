@@ -41,31 +41,32 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.breadnot.app.data.Goal
 import com.breadnot.app.data.GoalParts
-import com.breadnot.app.data.LogKind
 import com.breadnot.app.data.GoalStep
 import com.breadnot.app.data.Habit
+import com.breadnot.app.data.LogKind
 import com.breadnot.app.data.Repository
 import com.breadnot.app.data.Todo
+import com.breadnot.app.domain.AppColors
 import com.breadnot.app.domain.Fmt
+import com.breadnot.app.domain.Goals
 import com.breadnot.app.domain.StreakInfo
 import com.breadnot.app.domain.Streaks
-import com.breadnot.app.domain.AppColors
-import com.breadnot.app.domain.Goals
 import com.breadnot.app.domain.TodoBucket
 import com.breadnot.app.domain.Todos
 import com.breadnot.app.ui.EmptyHint
+import com.breadnot.app.ui.ScreenTitle
 import com.breadnot.app.ui.SectionCard
 import com.breadnot.app.ui.appViewModel
 import com.breadnot.app.ui.currentDay
 import com.breadnot.app.ui.goals.CompleteGoalDialog
 import com.breadnot.app.ui.goals.StepCheck
+import java.time.LocalDate
+import java.time.LocalTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.LocalTime
 
 data class Routine(val habit: Habit, val info: StreakInfo, val amount: Int)
 
@@ -139,7 +140,7 @@ private fun greeting(): String = when (LocalTime.now().hour) {
 }
 
 @Composable
-fun TodayScreen(onEdit: (AddTarget) -> Unit, onOpenGoal: (Long) -> Unit) {
+fun TodayScreen(onEdit: (AddTarget) -> Unit, onOpenGoal: (Long) -> Unit, onSettings: () -> Unit) {
     val vm = appViewModel { TodayViewModel(it) }
     val s by vm.state.collectAsStateWithLifecycle()
     val ask by vm.askComplete.collectAsStateWithLifecycle()
@@ -154,7 +155,7 @@ fun TodayScreen(onEdit: (AddTarget) -> Unit, onOpenGoal: (Long) -> Unit) {
     ) {
         item {
             Column(Modifier.padding(top = 8.dp, bottom = 4.dp)) {
-                Text(greeting(), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                ScreenTitle(greeting(), onSettings)
                 Text(
                     Fmt.dayLong(today) + if (total > 0) "  ·  $done / $total bitti" else "",
                     style = MaterialTheme.typography.bodyLarge,

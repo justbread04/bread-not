@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## v1.5.0 — 2026-12-05
+- **⚙️ Ayarlar sayfası:** Bugün, Hedefler ve Özet başlıklarının sağ üstündeki ⚙️ ikonundan açılır.
+  - **Görünüm:** Tema (Sistem / Açık / Koyu) ve 🎨 Renkler. Palet seçimi Özet'ten buraya taşındı.
+  - **Stil:** Yazı boyutu (Küçük / Orta / Büyük); bütün yazılar birlikte değişir.
+  - **Hakkında:** Sürüm numarası ve GitHub sayfası linki.
+- Tema "Koyu" ya da "Açık" seçilince uygulama telefonun temasından bağımsız açılır; durum çubuğu ikonları da buna uyar.
+
 ## v1.4.0 — 2026-12-05
 - **Renk paletleri:** Özet ekranının altındaki 🎨 Renkler kartından seçilir. Telefon açık temadayken **Odak ve Dopamin** ya da **Zihinsel Dinginlik**, koyu temadayken **Gece ve Minimal** ya da **Yüksek Enerji** seçilebilir. Her tema kendi seçimini hatırlar.
 - Uygulama artık renklerini duvar kağıdından (Material You) almıyor; seçili paleti kullanıyor.

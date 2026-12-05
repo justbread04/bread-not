@@ -26,22 +26,22 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import com.breadnot.app.BuildConfig
 import com.breadnot.app.data.LogKind
 import com.breadnot.app.data.Repository
 import com.breadnot.app.domain.AmountStats
 import com.breadnot.app.domain.Amounts
+import com.breadnot.app.domain.AppColors
 import com.breadnot.app.domain.Fmt
 import com.breadnot.app.domain.GoalView
 import com.breadnot.app.domain.Goals
 import com.breadnot.app.domain.Streaks
-import com.breadnot.app.domain.AppColors
+import com.breadnot.app.ui.ScreenTitle
 import com.breadnot.app.ui.SectionCard
 import com.breadnot.app.ui.appViewModel
+import java.time.LocalDate
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import java.time.LocalDate
 
 data class Stat(val emoji: String, val label: String, val now: Long, val prev: Long)
 
@@ -148,7 +148,7 @@ class SummaryViewModel(repo: Repository) : ViewModel() {
 }
 
 @Composable
-fun SummaryScreen() {
+fun SummaryScreen(onSettings: () -> Unit) {
     val vm = appViewModel { SummaryViewModel(it) }
     val s by vm.state.collectAsStateWithLifecycle()
 
@@ -158,7 +158,7 @@ fun SummaryScreen() {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Text("Bu hafta", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            ScreenTitle("Bu hafta", onSettings)
             Text(s.message, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         item {
@@ -219,16 +219,6 @@ fun SummaryScreen() {
                     repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
-        }
-        item { PaletteCard() }
-        item {
-            Text(
-                "Just Bread v${BuildConfig.VERSION_NAME}",
-                Modifier.fillMaxWidth().padding(top = 16.dp),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
         }
     }
 }

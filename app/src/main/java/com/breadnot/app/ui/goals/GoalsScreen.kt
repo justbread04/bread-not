@@ -31,15 +31,16 @@ import com.breadnot.app.domain.Fmt
 import com.breadnot.app.domain.GoalView
 import com.breadnot.app.domain.Goals
 import com.breadnot.app.ui.EmptyHint
+import com.breadnot.app.ui.ScreenTitle
 import com.breadnot.app.ui.SectionCard
 import com.breadnot.app.ui.appViewModel
 import com.breadnot.app.ui.currentDay
+import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 
 data class GoalsState(
     val goals: List<GoalView> = emptyList(),
@@ -69,7 +70,7 @@ class GoalsViewModel(private val repo: Repository) : ViewModel() {
 }
 
 @Composable
-fun GoalsScreen(onOpen: (Long) -> Unit) {
+fun GoalsScreen(onOpen: (Long) -> Unit, onSettings: () -> Unit) {
     val vm = appViewModel { GoalsViewModel(it) }
     val s by vm.state.collectAsStateWithLifecycle()
     var showArchive by rememberSaveable { mutableStateOf(false) }
@@ -83,7 +84,7 @@ fun GoalsScreen(onOpen: (Long) -> Unit) {
     ) {
         item {
             Column(Modifier.padding(top = 8.dp, bottom = 4.dp)) {
-                Text("Hedefler", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                ScreenTitle("Hedefler", onSettings)
                 if (active.isNotEmpty()) {
                     Text("${active.size} aktif hedef", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
