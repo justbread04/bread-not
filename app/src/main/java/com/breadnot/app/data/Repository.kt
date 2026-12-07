@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 
 /** Hedeflerle ilgili ham kayıtlar; ekranlar bunları [Goals.build] ile birleştirir. */
-data class GoalParts(val goals: List<Goal>, val steps: List<GoalStep>, val entries: List<GoalEntry>)
+data class GoalParts(val goals: List<Goal>, val entries: List<GoalEntry>)
 
 class Repository(db: AppDatabase, val prefs: Prefs) {
     private val todos = db.todoDao()
@@ -77,6 +77,20 @@ class Repository(db: AppDatabase, val prefs: Prefs) {
         }
     }
 
+    fun observeGroups(): Flow<List<RoutineGroup>> = habits.observeGroups()
+
+    /** Grubu kaydeder, id'sini döner (yeni grup hemen seçilebilsin diye). */
+    suspend fun saveGroup(group: RoutineGroup): Long {
+        val g = group.copy(name = group.name.trim())
+        return habits.upsertGroup(g).takeIf { it > 0 } ?: g.id
+    }
+
+    /** Grubu siler; içindeki rutinler silinmez, "🔁 Rutinler" altına döner. */
+    suspend fun deleteGroup(group: RoutineGroup) {
+        habits.ungroup(group.id)
+        habits.deleteGroup(group.id)
+    }
+
     suspend fun deleteHabit(habit: Habit) {
         habits.deleteLogs(habit.id)
         habits.delete(habit)
@@ -87,16 +101,35 @@ class Repository(db: AppDatabase, val prefs: Prefs) {
         list.filter { it.amount > 0 }.groupBy { it.habitId }.mapValues { (_, l) -> l.associate { it.day to it.amount } }
     }
 
-    /** Bugünü miktarıyla birlikte tamamlandı olarak işaretler (ör. 25 sayfa). */
-    suspend fun setTodayAmount(habit: Habit, amount: Int) {
-        habits.insertLog(HabitLog(habit.id, LocalDate.now().toEpochDay(), LogKind.DONE, amount.coerceAtLeast(0)))
+    /**
+     * Bugünü miktarıyla birlikte tamamlandı olarak işaretler (ör. 25 sayfa).
+     * Rutin bir hedefe bağlıysa miktar hedefe de eklenir; hedef bununla dolduysa o hedef döner.
+     */
+    suspend fun setTodayAmount(habit: Habit, amount: Int): Goal? {
+        val today = LocalDate.now().toEpochDay()
+        val n = amount.coerceAtLeast(0)
+        val before = habits.logs(habit.id).firstOrNull { it.day == today }?.amount ?: 0
+        habits.insertLog(HabitLog(habit.id, today, LogKind.DONE, n))
+        return addToLinkedGoal(habit, n - before)
     }
 
+    /** Bugünün işaretini açıp kapatır. Kapatılırken girilmiş miktar bağlı hedeften de geri alınır. */
     suspend fun toggleToday(habit: Habit) {
         val today = LocalDate.now().toEpochDay()
         val current = habits.logs(habit.id).firstOrNull { it.day == today }
-        if (current?.kind == LogKind.DONE) habits.deleteLog(habit.id, today)
-        else habits.insertLog(HabitLog(habit.id, today, LogKind.DONE))
+        if (current?.kind == LogKind.DONE) {
+            habits.deleteLog(habit.id, today)
+            addToLinkedGoal(habit, -current.amount)
+        } else {
+            habits.insertLog(HabitLog(habit.id, today, LogKind.DONE))
+        }
+    }
+
+    /** Rutinin bağlı olduğu (arşivde olmayan) hedefe [delta] ekler; hedef bununla dolduysa onu döner. */
+    private suspend fun addToLinkedGoal(habit: Habit, delta: Int): Goal? {
+        if (delta == 0) return null
+        val goal = habit.goalId?.let { goals.goal(it) }?.takeIf { it.archivedDay == null } ?: return null
+        return goal.takeIf { addGoalAmount(it, delta) }
     }
 
     /** Dünü dahil, kontrol edilmemiş günlerde kaçırılanlara dondurma hakkı uygular. */
@@ -119,13 +152,13 @@ class Repository(db: AppDatabase, val prefs: Prefs) {
     // ---------------- Hedefler ----------------
 
     fun observeGoalParts(): Flow<GoalParts> =
-        combine(goals.observeGoals(), goals.observeSteps(), goals.observeEntries(), ::GoalParts)
+        combine(goals.observeGoals(), goals.observeEntries(), ::GoalParts)
 
     /** Bildirimler için anlık hedef listesi. */
     suspend fun goalViews(today: LocalDate): List<GoalView> {
         val hl = habitsWithLogs()
         val p = observeGoalParts().first()
-        return Goals.build(p.goals, p.steps, p.entries, hl.map { it.first }, hl.associate { it.first.id to it.second }, today)
+        return Goals.build(p.goals, p.entries, hl.map { it.first }, hl.associate { it.first.id to it.second }, today)
     }
 
     /** Hedefi kaydeder ve seçilen rutinleri ona bağlar. Hedefin id'sini döner. */
@@ -139,7 +172,6 @@ class Repository(db: AppDatabase, val prefs: Prefs) {
 
     suspend fun deleteGoal(goal: Goal) {
         goals.unlinkHabits(goal.id)
-        goals.deleteSteps(goal.id)
         goals.deleteEntries(goal.id)
         goals.deleteGoal(goal.id)
     }
@@ -147,26 +179,6 @@ class Repository(db: AppDatabase, val prefs: Prefs) {
     suspend fun setArchived(goal: Goal, archived: Boolean) {
         val fresh = goals.goal(goal.id) ?: return
         goals.update(fresh.copy(archivedDay = if (archived) LocalDate.now().toEpochDay() else null))
-    }
-
-    suspend fun addStep(goalId: Long, text: String) {
-        if (text.isBlank()) return
-        goals.insertStep(GoalStep(goalId = goalId, text = text.trim(), position = goals.maxPosition(goalId) + 1))
-    }
-
-    suspend fun deleteStep(step: GoalStep) = goals.deleteStep(step)
-
-    /** Adımı bitti/bitmedi yapar. Hedef bununla tamamlandıysa true döner (sorulsun diye). */
-    suspend fun toggleStep(step: GoalStep): Boolean {
-        val wasComplete = isGoalComplete(step.goalId)
-        val done = !step.done
-        goals.updateStep(step.copy(done = done, doneDay = if (done) LocalDate.now().toEpochDay() else null))
-        return !wasComplete && isGoalComplete(step.goalId)
-    }
-
-    /** "📌 Bugün yap": adım Bugün ekranına düşer; tekrar basınca geri alınır. */
-    suspend fun togglePickToday(step: GoalStep) {
-        goals.updateStep(step.copy(todayDay = if (step.todayDay == null) LocalDate.now().toEpochDay() else null))
     }
 
     /** Hedefe sayı ekler (ör. +40 sayfa). Hedef bununla tamamlandıysa true döner. */
@@ -180,6 +192,6 @@ class Repository(db: AppDatabase, val prefs: Prefs) {
 
     private suspend fun isGoalComplete(goalId: Long): Boolean {
         val g = goals.goal(goalId) ?: return false
-        return Goals.isComplete(goals.steps(goalId), g.target, goals.amount(goalId))
+        return Goals.isComplete(g.target, goals.amount(goalId))
     }
 }

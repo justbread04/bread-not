@@ -46,10 +46,7 @@ import com.breadnot.app.ui.today.UnitChips
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-/**
- * Hedef ekleme/düzenleme. Zorunlu olan tek şey ad; son tarih, sayı ve bağlı rutinler isteğe bağlı.
- * Adımlar hedefin detayında eklenir.
- */
+/** Hedef ekleme/düzenleme. Zorunlu olan tek şey ad; son tarih, sayı ve bağlı rutinler isteğe bağlı. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun GoalSheet(goal: Goal?, onDismiss: () -> Unit, onSaved: (id: Long, message: String) -> Unit) {
@@ -134,7 +131,7 @@ fun GoalSheet(goal: Goal?, onDismiss: () -> Unit, onSaved: (id: Long, message: S
                 )
             }
             UnitChips(unit) { unit = it }
-            Hint("Kartta “120 / 300 sayfa” diye görünür. Hedefin detayından “+ Ekle” ile girersin.")
+            Hint("Kartta “120 / 300 sayfa” diye görünür. Hedefin detayından “+ Ekle” ile girersin; bağlı rutine Bugün'de girdiğin miktar da eklenir.")
 
             // ---- Bağlı rutinler ----
             Label("🔁 Bağlı rutin")
@@ -150,7 +147,7 @@ fun GoalSheet(goal: Goal?, onDismiss: () -> Unit, onSaved: (id: Long, message: S
                         )
                     }
                 }
-                Hint("Bağladığın rutinin serisi 🔥 hedefin kartında görünür.")
+                Hint("Bağladığın rutinin serisi 🔥 hedefin kartında görünür, Bugün'de girdiğin miktar hedefe eklenir.")
             }
 
             Button(
@@ -173,7 +170,7 @@ fun GoalSheet(goal: Goal?, onDismiss: () -> Unit, onSaved: (id: Long, message: S
     if (confirmDelete && goal != null) {
         ConfirmDialog(
             title = "Hedef silinsin mi?",
-            text = "“${goal.name}”, adımları ve girilen sayılar silinecek. Bağlı rutinler ve serileri kalır.",
+            text = "“${goal.name}” ve girilen sayılar silinecek. Bağlı rutinler ve serileri kalır.",
             onConfirm = {
                 scope.launch {
                     repo.deleteGoal(goal)

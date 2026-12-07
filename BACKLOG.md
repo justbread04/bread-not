@@ -20,5 +20,6 @@ _(henüz yok)_
 - v1.3.0: Son tarihli toplam hedef ve günlük pay (ör. 1300 şınav)
 - v1.4.0: Açık/koyu temaya göre renk paletleri
 - v1.5.0: Ayarlar sayfası (tema, renkler, yazı boyutu, hakkında)
+- v1.6.0: Bağlı rutin miktarı hedefe eklenir, hedef adımları kaldırıldı, rutin grupları
 
 Ayrıntılar için bkz. [CHANGELOG.md](CHANGELOG.md)

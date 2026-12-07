@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -27,6 +28,7 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -143,6 +145,9 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
     var times by remember { mutableIntStateOf(habit?.timesPerWeek ?: 3) }
     var interval by remember { mutableIntStateOf(habit?.intervalDays?.coerceAtLeast(2) ?: 2) }
     var reminder by remember { mutableStateOf(habit?.reminderMinute) }
+    val groups by repo.observeGroups().collectAsState(emptyList())
+    var groupId by remember { mutableStateOf(habit?.groupId) }
+    var newGroup by remember { mutableStateOf(false) }
     var pickTime by remember { mutableStateOf(false) }
 
     var track by remember {
@@ -178,6 +183,7 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
                     reminderMinute = reminder,
                     unit = if (track == Track.DAILY_AMOUNT) unit.trim() else "",
                     minutes = minutes.toIntOrNull()?.takeIf { it > 0 } ?: 0,
+                    groupId = groupId,
                 )
             )
             onSaved(if (habit == null) "🔁 Rutin eklendi" else "Kaydedildi")
@@ -269,6 +275,20 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
                     frequency, { frequency = it }, daysMask, { daysMask = it },
                     times, { times = it }, interval, { interval = it },
                     isNew = habit == null,
+                )
+            }
+
+            // ---- Grup (sadece rutinlerde) ----
+            if (whenMode == When.REPEAT) {
+                Label("🗂 Grup")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(groupId == null, { groupId = null }, { Text("Yok") })
+                    groups.forEach { g -> FilterChip(groupId == g.id, { groupId = g.id }, { Text(g.title) }) }
+                    AssistChip(onClick = { newGroup = true }, label = { Text("+ Yeni grup") })
+                }
+                Hint(
+                    groups.firstOrNull { it.id == groupId }?.let { "Bugün'de “${it.title}” başlığı altında görünür." }
+                        ?: "Bugün'de “🔁 Rutinler” altında görünür."
                 )
             }
 
@@ -376,6 +396,13 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
         )
     }
 
+    if (newGroup) {
+        GroupDialog(
+            group = null,
+            onSave = { g -> scope.launch { groupId = repo.saveGroup(g); newGroup = false } },
+            onDismiss = { newGroup = false },
+        )
+    }
     if (confirmDelete) {
         val name = todo?.text ?: habit?.name ?: ""
         ConfirmDialog(

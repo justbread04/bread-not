@@ -24,7 +24,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.breadnot.app.data.Goal
-import com.breadnot.app.data.GoalStep
 import com.breadnot.app.data.Repository
 import com.breadnot.app.domain.AppColors
 import com.breadnot.app.domain.Fmt
@@ -51,18 +50,12 @@ data class GoalsState(
 /** Hedefler sekmesi ve hedef detayı için ortak ViewModel. */
 class GoalsViewModel(private val repo: Repository) : ViewModel() {
     val state = combine(repo.observeGoalParts(), repo.observeHabits(), repo.observeLogs(), currentDay()) { p, habits, logs, today ->
-        GoalsState(Goals.build(p.goals, p.steps, p.entries, habits, logs, today), today, loaded = true)
+        GoalsState(Goals.build(p.goals, p.entries, habits, logs, today), today, loaded = true)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GoalsState())
 
     /** Dolunca "🎉 Hedefi tamamladın mı?" sorulur. */
     val askComplete = MutableStateFlow<Goal?>(null)
 
-    fun addStep(goalId: Long, text: String) = viewModelScope.launch { repo.addStep(goalId, text) }
-    fun deleteStep(s: GoalStep) = viewModelScope.launch { repo.deleteStep(s) }
-    fun pickToday(s: GoalStep) = viewModelScope.launch { repo.togglePickToday(s) }
-    fun toggleStep(s: GoalStep, goal: Goal) = viewModelScope.launch {
-        if (repo.toggleStep(s)) askComplete.value = goal
-    }
     fun addAmount(goal: Goal, n: Int) = viewModelScope.launch {
         if (repo.addGoalAmount(goal, n)) askComplete.value = goal
     }
@@ -94,7 +87,7 @@ fun GoalsScreen(onOpen: (Long) -> Unit, onSettings: () -> Unit) {
             item {
                 EmptyHint(
                     "🎯", "Henüz hedef yok",
-                    "Aşağıdaki “Hedef ekle” ile bir hedef koy. Adım, son tarih, sayı ya da bağlı rutin eklemek isteğe bağlı.",
+                    "Aşağıdaki “Hedef ekle” ile bir hedef koy. Son tarih, sayı ya da bağlı rutin eklemek isteğe bağlı.",
                 )
             }
         }
@@ -127,7 +120,6 @@ fun goalLines(v: GoalView, today: LocalDate): List<String> = buildList {
         g.archivedDay != null -> add("✅ ${Fmt.dayShort(LocalDate.ofEpochDay(g.archivedDay))} tamamlandı")
         g.dueDay != null -> add("📅 ${Fmt.dayShort(LocalDate.ofEpochDay(g.dueDay))} · ${Goals.dueText(g.dueDay, today)}")
     }
-    if (v.steps.isNotEmpty()) add("☑ ${v.stepsDone}/${v.steps.size} adım")
     if (g.target > 0) add("🔢 ${v.amount} / ${g.target} ${g.unit}".trimEnd())
     v.routines.forEach { (h, info) -> add("🔁 ${h.name} · 🔥 ${info.current} ${info.unit}") }
 }
@@ -137,7 +129,7 @@ fun CompleteGoalDialog(goal: Goal, onYes: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("🎉 Hedefi tamamladın mı?") },
-        text = { Text("“${goal.name}” için tüm adımlar bitti ya da sayıya ulaştın. Evet dersen hedef arşive gider.") },
+        text = { Text("“${goal.name}” için sayıya ulaştın. Evet dersen hedef arşive gider.") },
         confirmButton = { TextButton(onClick = { onYes(); onDismiss() }) { Text("Evet, tamamladım") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Henüz değil") } },
     )

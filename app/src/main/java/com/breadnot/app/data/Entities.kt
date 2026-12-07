@@ -28,11 +28,23 @@ data class Habit(
     @ColumnInfo(defaultValue = "1") val intervalDays: Int = 1,
     /** Miktar takibi birimi (ör. "sayfa"). Boş = takip yok. */
     @ColumnInfo(defaultValue = "") val unit: String = "",
-    /** Bağlı olduğu hedef (serisi hedefin kartında görünür). null = bağlı değil. */
+    /** Bağlı olduğu hedef: serisi hedefin kartında görünür, girilen miktar hedefe eklenir. null = bağlı değil. */
     val goalId: Long? = null,
     /** Ortalama kaç dakika sürdüğü (kullanıcı girer). 0 = girilmedi. */
     @ColumnInfo(defaultValue = "0") val minutes: Int = 0,
+    /** Bugün ekranında altında göründüğü grup. null = "🔁 Rutinler". */
+    val groupId: Long? = null,
 )
+
+/** Bugün ekranında benzer rutinleri kendi kartında toplayan başlık (ör. 💊 Takviyeler). */
+@Entity(tableName = "routine_groups")
+data class RoutineGroup(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val emoji: String,
+    val name: String,
+) {
+    val title: String get() = "$emoji $name"
+}
 
 enum class LogKind { DONE, FROZEN }
 
@@ -73,7 +85,7 @@ data class Todo(
 }
 
 /**
- * Hedef. Zorunlu olan tek şey adı; son tarih, sayı (ör. 300 sayfa), adımlar ve
+ * Hedef. Zorunlu olan tek şey adı; son tarih, sayı (ör. 300 sayfa) ve
  * bağlı rutinler isteğe bağlıdır ve doldurulmazsa kartta görünmez.
  */
 @Entity(tableName = "goals")
@@ -89,18 +101,6 @@ data class Goal(
     val createdDay: Long,
     /** Tamamlanıp arşive kaldırıldığı gün. null = aktif. */
     val archivedDay: Long? = null,
-)
-
-/** Hedefin bir adımı. "📌 Bugün yap" denince [todayDay] dolar ve bitene kadar Bugün'de görünür. */
-@Entity(tableName = "goal_steps", indices = [Index("goalId")])
-data class GoalStep(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val goalId: Long,
-    val text: String,
-    val position: Int = 0,
-    val done: Boolean = false,
-    val doneDay: Long? = null,
-    val todayDay: Long? = null,
 )
 
 /** Hedefe bir günde girilen sayı (ör. +40 sayfa). Hedefin toplamı bunların toplamıdır. */

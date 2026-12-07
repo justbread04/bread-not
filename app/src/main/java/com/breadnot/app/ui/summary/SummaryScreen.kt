@@ -76,7 +76,6 @@ data class GoalReview(val name: String, val progress: String?, val stalledDays: 
 private fun review(v: GoalView, today: LocalDate): GoalReview {
     val w = v.week
     val parts = buildList {
-        if (w.steps > 0) add("${w.steps} adım")
         if (w.amount > 0) add("+${w.amount} ${v.goal.unit}".trimEnd())
         if (w.routineDays > 0) add("rutin ${w.routineDays} gün")
     }
@@ -141,7 +140,7 @@ class SummaryViewModel(repo: Repository) : ViewModel() {
                 month = Amounts.stats(a, monthStart, today, h.createdDay),
             )
         }
-        val goals = Goals.build(goalParts.goals, goalParts.steps, goalParts.entries, habits, logs, today)
+        val goals = Goals.build(goalParts.goals, goalParts.entries, habits, logs, today)
             .filter { !it.archived }
             .map { review(it, today) }
         SummaryState(stats, bestActive, badges, message, amountSummaries, goals)
@@ -248,7 +247,7 @@ private fun GoalsWeekCard(goals: List<GoalReview>) {
             }
         }
         Text(
-            "Son 7 gün. Adım bitirmek, sayı girmek ya da bağlı rutini yapmak ilerleme sayılır.",
+            "Son 7 gün. Sayı girmek ya da bağlı rutini yapmak ilerleme sayılır.",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -102,7 +102,7 @@ fun BreadNotRoot(pendingRoute: String?, onRouteHandled: () -> Unit) {
             startDestination = "today",
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) {
-            composable("today") { TodayScreen(onEdit = { sheet = it }, onOpenGoal = openGoal, onSettings = openSettings) }
+            composable("today") { TodayScreen(onEdit = { sheet = it }, onSettings = openSettings) }
             composable("goals") { GoalsScreen(onOpen = openGoal, onSettings = openSettings) }
             composable("goal/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
                 GoalDetailScreen(

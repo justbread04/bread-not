@@ -2,7 +2,7 @@
 
 Görevlerini, rutinlerini ve hedeflerini tek yerde toplayan sade bir Android uygulaması.
 
-Fikir basit: uygulamayı açtığında **Bugün** ekranı sana ne yapman gerektiğini söyler. Rutinlerin 🔥 seri tutar, büyük hedeflerin küçük adımlarla ilerler, pazar akşamı haftanın kısa bir özetini alırsın.
+Fikir basit: uygulamayı açtığında **Bugün** ekranı sana ne yapman gerektiğini söyler. Rutinlerin 🔥 seri tutar, büyük hedeflerin her gün girdiğin sayıyla ilerler, pazar akşamı haftanın kısa bir özetini alırsın.
 
 > Kotlin ve Jetpack Compose ile yazıldı. Tamamen çevrimdışı çalışır: bütün veriler cihazda (Room/SQLite) durur. Hesap, sunucu ya da reklam yoktur.
 
@@ -22,13 +22,14 @@ Fikir basit: uygulamayı açtığında **Bugün** ekranı sana ne yapman gerekti
   - 🔢 Günlük miktar: rutinlerde "bugün kaç sayfa?" gibi
   - 📈 Toplam hedef: görevlerde "300 sayfa" gibi, ilerleme çubuğuyla. Son tarih varsa her gün **günlük pay** gösterilir ("Bugün 30 / 49 şınav"); pay dolunca o gün ✓ bitti sayılır.
 - **⏱ Ortalama süre**: rutinlere dakika girilebilir, Bugün'de "Her gün · ⏱ 15 dk" diye görünür.
+- **🗂 Rutin grupları**: benzer rutinleri kendi emojin ve başlığınla bir araya topla (ör. 💊 Takviyeler). Her grup Bugün'de ayrı kartta görünür; başlığa dokununca adı, emojisi değişir ya da grup silinir.
 - **🔥 Seri sayacı**: rutinler art arda günleri (ya da haftaları) sayar. Kaçırılan bir gün dondurma hakkıyla korunabilir.
 - Bir öğeye dokununca düzenleme ekranı açılır. Silme de oradadır.
 
 ### 🎯 Hedefler
-- **Esnek hedef kartı.** Zorunlu olan tek şey ad. Adımlar, son tarih, sayı hedefi (ör. *120 / 300 sayfa*) ve bağlı rutinler isteğe bağlıdır. Doldurmadığın alan kartta hiç görünmez.
-- **"Bugün yap"**: hangi adımlar üzerinde çalışacağını sen seçersin. Sadece seçtiğin adımlar Bugün ekranına, hedefin etiketiyle düşer.
-- **Otomatik tamamlama**: bütün adımlar bitince ya da sayıya ulaşınca "🎉 Hedefi tamamladın mı?" diye sorar. Evet dersen hedef 📦 arşive gider.
+- **Esnek hedef kartı.** Zorunlu olan tek şey ad. Son tarih, sayı hedefi (ör. *120 / 300 sayfa*) ve bağlı rutinler isteğe bağlıdır. Doldurmadığın alan kartta hiç görünmez.
+- **Bağlı rutinler**: rutine Bugün'de girdiğin miktar (ör. 25 sayfa) hedefin sayısına da eklenir.
+- **Tamamlama**: sayıya ulaşınca "🎉 Hedefi tamamladın mı?" diye sorar. İstediğin zaman "Tamamladım" diyerek hedefi 📦 arşive kaldırabilirsin.
 - Bağlı rutinlerin serisi hedef kartında görünür.
 
 ### 📊 Özet
@@ -90,7 +91,7 @@ app/src/main/java/com/breadnot/app/
 │   ├── settings/ Ayarlar ve palet seçici
 │   └── theme/    Paletten Material 3 teması
 └── work/      CheckWorker (hatırlatma, seri uyarısı, pazar özeti), Notifier
-app/schemas/   Room şema geçmişi (v1 → v8)
+app/schemas/   Room şema geçmişi (v1 → v10)
 ```
 
 ## Derleme ve çalıştırma

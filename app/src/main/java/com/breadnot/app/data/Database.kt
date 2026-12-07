@@ -64,6 +64,18 @@ interface HabitDao {
 
     @Query("UPDATE habits SET lastReconciledDay = :day WHERE id = :habitId")
     suspend fun setReconciled(habitId: Long, day: Long)
+
+    @Query("SELECT * FROM routine_groups ORDER BY id")
+    fun observeGroups(): Flow<List<RoutineGroup>>
+
+    @Upsert
+    suspend fun upsertGroup(group: RoutineGroup): Long
+
+    @Query("DELETE FROM routine_groups WHERE id = :groupId")
+    suspend fun deleteGroup(groupId: Long)
+
+    @Query("UPDATE habits SET groupId = NULL WHERE groupId = :groupId")
+    suspend fun ungroup(groupId: Long)
 }
 
 @Dao
@@ -71,17 +83,11 @@ interface GoalDao {
     @Query("SELECT * FROM goals ORDER BY id")
     fun observeGoals(): Flow<List<Goal>>
 
-    @Query("SELECT * FROM goal_steps")
-    fun observeSteps(): Flow<List<GoalStep>>
-
     @Query("SELECT * FROM goal_entries")
     fun observeEntries(): Flow<List<GoalEntry>>
 
     @Query("SELECT * FROM goals WHERE id = :id")
     suspend fun goal(id: Long): Goal?
-
-    @Query("SELECT * FROM goal_steps WHERE goalId = :goalId")
-    suspend fun steps(goalId: Long): List<GoalStep>
 
     @Query("SELECT COALESCE(SUM(amount), 0) FROM goal_entries WHERE goalId = :goalId")
     suspend fun amount(goalId: Long): Int
@@ -95,23 +101,8 @@ interface GoalDao {
     @Query("DELETE FROM goals WHERE id = :id")
     suspend fun deleteGoal(id: Long)
 
-    @Query("DELETE FROM goal_steps WHERE goalId = :goalId")
-    suspend fun deleteSteps(goalId: Long)
-
     @Query("DELETE FROM goal_entries WHERE goalId = :goalId")
     suspend fun deleteEntries(goalId: Long)
-
-    @Insert
-    suspend fun insertStep(step: GoalStep): Long
-
-    @Update
-    suspend fun updateStep(step: GoalStep)
-
-    @Delete
-    suspend fun deleteStep(step: GoalStep)
-
-    @Query("SELECT COALESCE(MAX(position), 0) FROM goal_steps WHERE goalId = :goalId")
-    suspend fun maxPosition(goalId: Long): Int
 
     @Query("SELECT * FROM goal_entries WHERE goalId = :goalId AND day = :day")
     suspend fun entry(goalId: Long, day: Long): GoalEntry?
@@ -127,8 +118,8 @@ interface GoalDao {
 }
 
 @Database(
-    entities = [Habit::class, HabitLog::class, Todo::class, Goal::class, GoalStep::class, GoalEntry::class],
-    version = 8,
+    entities = [Habit::class, HabitLog::class, Todo::class, Goal::class, GoalEntry::class, RoutineGroup::class],
+    version = 10,
     exportSchema = true,
     // 2: takviyeler (habits'e yeni sütunlar + dose_logs). Mevcut veriler korunur.
     // 3: giderler kaldırıldı (tablolar silinir), yapılacaklar ve seri miktarı (ör. sayfa) eklendi.
@@ -143,6 +134,10 @@ interface GoalDao {
         AutoMigration(from = 5, to = 6),
         AutoMigration(from = 6, to = 7),
         AutoMigration(from = 7, to = 8),
+        // 9: hedef adımları kaldırıldı (tablo silinir).
+        AutoMigration(from = 8, to = 9, spec = DropGoalSteps::class),
+        // 10: rutin grupları (Bugün'de kendi başlığı altında).
+        AutoMigration(from = 9, to = 10),
     ],
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -155,6 +150,10 @@ abstract class AppDatabase : RoomDatabase() {
             Room.databaseBuilder(context, AppDatabase::class.java, "breadnot.db").build()
     }
 }
+
+/** Hedef adımları uygulamadan kaldırıldı; kayıtları kalıcı olarak silinir. */
+@DeleteTable.Entries(DeleteTable(tableName = "goal_steps"))
+class DropGoalSteps : AutoMigrationSpec
 
 /** Giderler uygulamadan kaldırıldı; kayıtları kalıcı olarak silinir. */
 @DeleteTable.Entries(DeleteTable(tableName = "expenses"), DeleteTable(tableName = "recurring_expenses"))

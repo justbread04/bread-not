@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## v1.6.0 — 2026-12-07
+- Hedefe bağlı rutine Bugün'de girilen miktar (ör. 25 sayfa) artık hedefin sayısına da ekleniyor. Miktar değiştirilirse sadece fark eklenir, işaret kaldırılırsa geri alınır. Hedef dolunca Bugün'de de "🎉 Hedefi tamamladın mı?" sorulur.
+- Hedeflerdeki **Adımlar** özelliği kaldırıldı (adımlar, "Bugün yap" ve Bugün ekranındaki adım satırları). Kayıtlı adımlar silinir; hedefin adı, son tarihi, sayısı ve bağlı rutinleri aynen kalır.
+- Hedef detayında "🎉 Tamamladım, arşive kaldır" düğmesi artık her aktif hedefte var (sayısı olmayan hedefler de bitirilebilsin diye).
+- **Rutin grupları**: rutin ekle/düzenle sayfasındaki "🗂 Grup" satırından bir grup seçilir ya da "+ Yeni grup" ile hazır listeden emoji ve başlık verilerek oluşturulur. Her grup Bugün'de kendi kartında, kendi "X kaldı" sayacıyla görünür; gruba girmeyenler "🔁 Rutinler"de kalır. Grup başlığına (✎) dokununca grup düzenlenir ya da silinir; silinen grubun rutinleri "🔁 Rutinler"e döner.
+
 ## v1.5.1 — 2026-12-05
 - Kod temizliği: iki ayrı tarih seçme penceresi tek ortak parçada birleşti, tekrar eden gri açıklama yazıları ortak `Hint` ile çiziliyor, kullanılmayan importlar ve gereksiz `mipmap-anydpi-v26` klasörü kaldırıldı. Görünüşte değişiklik yok.
 - README güncel özelliklere göre yenilendi.
