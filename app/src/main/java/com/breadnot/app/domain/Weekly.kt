@@ -41,8 +41,6 @@ data class WeekReport(
     val routines: List<RoutineWeek>,
     val minutes: Int,
     val prevMinutes: Int,
-    /** En verimli gün ve o gün yapılan rutin sayısı. */
-    val bestDay: Pair<LocalDate, Int>?,
 )
 
 object Weekly {
@@ -97,7 +95,7 @@ object Weekly {
         )
     }
 
-    /** Hafta içinde var olan rutinlerin karnesi, toplam süre ve en verimli gün. */
+    /** Hafta içinde var olan rutinlerin karnesi ve toplam süre. */
     fun report(
         habits: List<Habit>,
         logs: Map<Long, Map<Long, LogKind>>,
@@ -112,12 +110,7 @@ object Weekly {
         val prevMinutes = existing.sumOf { h ->
             h.minutes * (0..6).count { logs[h.id]?.get(prevStart.plusDays(it.toLong()).toEpochDay()) == LogKind.DONE }
         }
-        val bestDay = (0..6).map { i -> weekStart.plusDays(i.toLong()) }
-            .filter { !it.isAfter(end) }
-            .map { day -> day to existing.count { logs[it.id]?.get(day.toEpochDay()) == LogKind.DONE } }
-            .filter { it.second > 0 }
-            .maxByOrNull { it.second }
-        return WeekReport(routines, routines.sumOf { it.minutes }, prevMinutes, bestDay)
+        return WeekReport(routines, routines.sumOf { it.minutes }, prevMinutes)
     }
 
     /** "1 sa 50 dk", "45 dk", "2 sa". */
@@ -145,6 +138,4 @@ object Weekly {
         -1 -> "Geçen hafta"
         else -> "${-offset} hafta önce"
     }
-
-    fun dayName(day: LocalDate): String = day.dayOfWeek.getDisplayName(TextStyle.FULL, TR)
 }

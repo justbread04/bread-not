@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## v1.7.2 — 2026-12-09
+- Özet sadeleşti: üstteki motivasyon mesajı, "✨ Haftanın öne çıkanları" ve "En uzun aktif rutin serin" kaldırıldı.
+
 ## v1.7.1 — 2026-12-09
 - Özet rutin odaklı yenilendi: "‹ Bu hafta ›" oklarıyla geçmiş haftalar görülebilir.
 - Rutin karnesi: her rutin için Pzt–Paz noktaları ve "yapılan / planlı", gruplara göre kartlar ve grup yüzdesi.

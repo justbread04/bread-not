@@ -71,8 +71,6 @@ data class SummaryState(
     val offset: Int = 0,
     val weekStart: LocalDate = Streaks.weekStart(LocalDate.now()),
     val canGoBack: Boolean = false,
-    /** Sadece bu haftada gösterilir. */
-    val message: String? = null,
     val stats: List<Stat> = emptyList(),
     val report: WeekReport? = null,
     /** Süre kartı ancak dakikası girilmiş bir rutin varsa görünür. */
@@ -80,7 +78,6 @@ data class SummaryState(
     /** Karne: gruplar sırasıyla, grupsuzlar (null) en sonda. */
     val groups: List<Pair<RoutineGroup?, List<RoutineWeek>>> = emptyList(),
     val goals: List<GoalReview> = emptyList(),
-    val bestActive: Pair<String, Int>? = null,
     val badges: List<Badge> = emptyList(),
 ) {
     val isCurrent: Boolean get() = offset == 0
@@ -141,21 +138,10 @@ class SummaryViewModel(repo: Repository) : ViewModel() {
         val byGroup = report.routines.groupBy { r -> groups.firstOrNull { it.id == r.habit.groupId } }
         val grouped = groups.mapNotNull { g -> byGroup[g]?.let { g to it } } + listOfNotNull(byGroup[null]?.let { null to it })
 
-        val message = if (off != 0) null else {
-            val positives = stats.count { it.now > it.prev }
-            when {
-                stats.all { it.now == 0L } -> "Yeni bir hafta, temiz bir sayfa. Küçük bir adım bile başlangıçtır. 🍞"
-                positives >= 2 -> "Harika bir hafta geçiriyorsun! Geçen haftayı iki alanda da geçtin. 🚀"
-                positives >= 1 -> "İyi gidiyorsun, bir alanda geçen haftanın önündesin. 💪"
-                else -> "Hafta bitmedi; bugün tek bir adım bile farkı kapatır. 🌱"
-            }
-        }
-
-        val infos = habits.map { h -> h to Streaks.compute(h, logs[h.id].orEmpty(), today) }
-        val bestActive = infos.maxByOrNull { (_, i) -> if (i.weekly) i.current * 7 else i.current }
-            ?.takeIf { it.second.current > 0 }
-            ?.let { (h, i) -> "${h.emoji} ${h.name}" to i.current }
-        val bestEver = infos.maxOfOrNull { (_, i) -> if (i.weekly) i.best * 7 else i.best } ?: 0
+        val bestEver = habits.maxOfOrNull { h ->
+            val i = Streaks.compute(h, logs[h.id].orEmpty(), today)
+            if (i.weekly) i.best * 7 else i.best
+        } ?: 0
         val badges = listOf(
             Badge("🌱", "İlk adım", "İlk görevini bitir", todos.count { it.done }, 1),
             Badge("🔥", "Bir hafta", "7 günlük seri yap", bestEver, 7),
@@ -174,13 +160,11 @@ class SummaryViewModel(repo: Repository) : ViewModel() {
             offset = off,
             weekStart = weekStart,
             canGoBack = canGoBack,
-            message = message,
             stats = stats,
             report = report,
             showTime = habits.any { it.minutes > 0 && it.createdDay <= end.toEpochDay() },
             groups = grouped,
             goals = goals,
-            bestActive = if (off == 0) bestActive else null,
             badges = badges,
         )
     }
@@ -199,11 +183,9 @@ fun SummaryScreen(onSettings: () -> Unit) {
     ) {
         item {
             WeekHeader(s, onBack = { vm.move(-1) }, onNext = { vm.move(1) }, onSettings = onSettings)
-            s.message?.let { Text(it, Modifier.padding(top = 6.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         item { StatsCard(s.stats) }
         if (report != null && s.showTime) item { TimeCard(report) }
-        if (report != null) highlights(report).takeIf { it.isNotEmpty() }?.let { lines -> item { HighlightsCard(lines) } }
         if (s.groups.isNotEmpty()) {
             item {
                 Column(Modifier.padding(top = 8.dp)) {
@@ -216,14 +198,6 @@ fun SummaryScreen(onSettings: () -> Unit) {
             }
         }
         if (s.goals.isNotEmpty()) item { GoalsWeekCard(s.goals) }
-        s.bestActive?.let { (name, n) ->
-            item {
-                SectionCard(accent = AppColors.habitColor) {
-                    Text("En uzun aktif rutin serin", style = MaterialTheme.typography.labelLarge)
-                    Text("$name · 🔥 $n", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
         item {
             Text(
                 "Rozetler  ${s.badges.count { it.earned }}/${s.badges.size}",
@@ -300,23 +274,6 @@ private fun TimeCard(r: WeekReport) {
         }
         val line = listOfNotNull(top?.let { "En çok: ${it.habit.name} · ${Weekly.duration(it.minutes)}" }, compare).joinToString(" · ")
         Hint(line.ifBlank { "Rutinlere girdiğin ortalama dakikalarla hesaplanır." })
-    }
-}
-
-/** En verimli gün, aksatılmayan ve kaçırılan rutinler. */
-private fun highlights(r: WeekReport): List<String> = buildList {
-    r.bestDay?.let { (day, n) -> add("📅 En verimli günün ${Weekly.dayName(day)} ($n rutin)") }
-    val perfect = r.routines.filter { it.planned > 0 && it.missed == 0 && it.done >= it.planned && (it.weekly || it.planned >= 2) }
-    if (perfect.isNotEmpty()) add("👏 Aksatmadıkların: " + perfect.joinToString(", ") { it.habit.name })
-    val missed = r.routines.filter { it.missed > 0 }.sortedByDescending { it.missed }
-    if (missed.isNotEmpty()) add("⚠️ Kaçırdıkların: " + missed.joinToString(", ") { "${it.habit.name} (${it.missed})" })
-}
-
-@Composable
-private fun HighlightsCard(lines: List<String>) {
-    SectionCard(accent = AppColors.habitColor) {
-        Text("✨ Haftanın öne çıkanları", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        lines.forEach { Text(it, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium) }
     }
 }
 

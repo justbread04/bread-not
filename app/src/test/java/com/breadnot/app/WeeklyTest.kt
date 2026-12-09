@@ -67,14 +67,13 @@ class WeeklyTest {
         assertNull(Weekly.routineWeek(habit(2, created = m), done(0), mapOf(m to 5), monday, today).avgDiff)
     }
 
-    @Test fun reportMinutesAndBestDay() {
+    @Test fun reportMinutes() {
         val habits = listOf(habit(1, minutes = 20), habit(2, minutes = 10), habit(3, created = m + 5))
         val logs = mapOf(1L to done(0, 1, 2, -7), 2L to done(0))
         val r = Weekly.report(habits, logs, emptyMap(), monday, today)
         assertEquals(2, r.routines.size) // Cumartesi eklenen rutin bu haftanın Çarşamba'sında yoktu.
         assertEquals(70, r.minutes)
         assertEquals(20, r.prevMinutes)
-        assertEquals(monday to 2, r.bestDay)
     }
 
     @Test fun formatting() {
@@ -84,6 +83,5 @@ class WeeklyTest {
         assertEquals("7 – 13 Aralık", Weekly.rangeText(monday))
         assertEquals("30 Kasım – 6 Aralık", Weekly.rangeText(monday.minusWeeks(1)))
         assertEquals("Geçen hafta", Weekly.weekTitle(-1))
-        assertEquals("Pazartesi", Weekly.dayName(monday))
     }
 }

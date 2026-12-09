@@ -22,5 +22,6 @@ _(henüz yok)_
 - v1.6.0: Bağlı rutin miktarı hedefe eklenir, hedef adımları kaldırıldı, rutin grupları
 - v1.7.0: Hedeflerde % tamamlanma çubuğu, Ayarlar'dan alt menüyle çıkış, "Binlik kulüp" rozeti
 - v1.7.1: Rutin odaklı Özet (hafta okları, rutin karnesi, süre, öne çıkanlar)
+- v1.7.2: Özet sadeleşti (mesaj, öne çıkanlar ve en uzun seri kaldırıldı)
 
 Ayrıntılar için bkz. [CHANGELOG.md](CHANGELOG.md)
