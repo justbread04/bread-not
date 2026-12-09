@@ -75,7 +75,11 @@ fun BreadNotRoot(pendingRoute: String?, onRouteHandled: () -> Unit) {
                 tabs.forEach { tab ->
                     NavigationBarItem(
                         selected = route == tab.route || (tab.route == "goals" && route == "goal/{id}"),
-                        onClick = { nav.goTab(tab.route) },
+                        onClick = {
+                            // Ayarlar sekmenin kayıtlı durumuna girmesin; yoksa sekmeye dönünce yine Ayarlar açılır.
+                            if (route == "settings") nav.popBackStack()
+                            nav.goTab(tab.route)
+                        },
                         icon = { Text(tab.emoji, fontSize = 20.sp) },
                         label = { Text(tab.label, maxLines = 1, softWrap = false) },
                     )

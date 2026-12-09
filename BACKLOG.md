@@ -9,7 +9,6 @@ _(henüz yok)_
 _(henüz yok)_
 
 ## 💡 Sonraki fikirler (v2)
-- Hedeflerde % ilerleme çubuğu
 - Takvim / zaman çizelgesi görünümü
 - "Plandan geride kaldın" uyarısı
 - Verileri dışa aktarma / yedekleme
@@ -21,5 +20,6 @@ _(henüz yok)_
 - v1.4.0: Açık/koyu temaya göre renk paletleri
 - v1.5.0: Ayarlar sayfası (tema, renkler, yazı boyutu, hakkında)
 - v1.6.0: Bağlı rutin miktarı hedefe eklenir, hedef adımları kaldırıldı, rutin grupları
+- v1.7.0: Hedeflerde % tamamlanma çubuğu, Ayarlar'dan alt menüyle çıkış, "Binlik kulüp" rozeti
 
 Ayrıntılar için bkz. [CHANGELOG.md](CHANGELOG.md)

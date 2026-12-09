@@ -118,7 +118,7 @@ class SummaryViewModel(repo: Repository) : ViewModel() {
             Badge("💯", "Yüz gün", "100 günlük seri yap", bestEver, 100),
             Badge("✅", "İş bitirici", "20 görevi bitir", todos.count { it.done }, 20),
             Badge("🎯", "Hedef avcısı", "Bir toplam hedefi tamamla", todos.count { it.isProgress && it.done }, 1),
-            Badge("📖", "Kitap kurdu", "Toplam 1000 sayfa/birim gir", amounts.values.sumOf { it.values.sum() }, 1000),
+            Badge("🏆", "Binlik kulüp", "Rutinlere toplam 1000 birim gir", amounts.values.sumOf { it.values.sum() }, 1000),
         )
 
         val positives = stats.count { it.now > it.prev }

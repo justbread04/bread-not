@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## v1.7.0 — 2026-12-09
+- Sayılı hedeflerde (ör. 50 / 1300 şınav) sayının altında **tamamlanma çubuğu** ve "%3 tamamlandı" yazısı; yüzde girilen sayıdan otomatik hesaplanır. Hedef detayında kalan miktar da yazar ("1250 kaldı").
+- Ayarlar açıkken alt menüdeki Bugün / Hedefler / Özet'e basınca doğrudan o sayfaya gidilir (önceden sekmeye dönünce yine Ayarlar açılıyordu).
+- Özet'teki "📖 Kitap kurdu" rozeti, her birimi (sayfa, şınav, km…) saydığı için "🏆 Binlik kulüp" oldu.
+
 ## v1.6.0 — 2026-12-07
 - Hedefe bağlı rutine Bugün'de girilen miktar (ör. 25 sayfa) artık hedefin sayısına da ekleniyor. Miktar değiştirilirse sadece fark eklenir, işaret kaldırılırsa geri alınır. Hedef dolunca Bugün'de de "🎉 Hedefi tamamladın mı?" sorulur.
 - Hedeflerdeki **Adımlar** özelliği kaldırıldı (adımlar, "Bugün yap" ve Bugün ekranındaki adım satırları). Kayıtlı adımlar silinir; hedefin adı, son tarihi, sayısı ve bağlı rutinleri aynen kalır.

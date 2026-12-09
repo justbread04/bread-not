@@ -27,7 +27,7 @@ Fikir basit: uygulamayı açtığında **Bugün** ekranı sana ne yapman gerekti
 - Bir öğeye dokununca düzenleme ekranı açılır. Silme de oradadır.
 
 ### 🎯 Hedefler
-- **Esnek hedef kartı.** Zorunlu olan tek şey ad. Son tarih, sayı hedefi (ör. *120 / 300 sayfa*) ve bağlı rutinler isteğe bağlıdır. Doldurmadığın alan kartta hiç görünmez.
+- **Esnek hedef kartı.** Zorunlu olan tek şey ad. Son tarih, sayı hedefi (ör. *120 / 300 sayfa*, altında otomatik **%40 tamamlandı** çubuğuyla) ve bağlı rutinler isteğe bağlıdır. Doldurmadığın alan kartta hiç görünmez.
 - **Bağlı rutinler**: rutine Bugün'de girdiğin miktar (ör. 25 sayfa) hedefin sayısına da eklenir.
 - **Tamamlama**: sayıya ulaşınca "🎉 Hedefi tamamladın mı?" diye sorar. İstediğin zaman "Tamamladım" diyerek hedefi 📦 arşive kaldırabilirsin.
 - Bağlı rutinlerin serisi hedef kartında görünür.
@@ -112,7 +112,6 @@ Ya da klasörü Android Studio'da açıp **Run ▶**'a bas.
 
 ## Yol haritası (v2 fikirleri)
 
-- Hedeflerde % ilerleme çubuğu
 - Takvim / zaman çizelgesi görünümü
 - "Plandan geride kaldın" uyarısı
 

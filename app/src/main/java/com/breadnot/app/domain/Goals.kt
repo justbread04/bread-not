@@ -22,6 +22,8 @@ data class GoalView(
     val week: WeekProgress,
 ) {
     val archived: Boolean get() = goal.archivedDay != null
+    /** Sayılı hedefte tamamlanma oranı (0–100, tam sayı); sayısız hedefte null. */
+    val percent: Int? get() = goal.target.takeIf { it > 0 }?.let { (amount.toLong() * 100 / it).toInt().coerceIn(0, 100) }
 }
 
 object Goals {

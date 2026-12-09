@@ -86,6 +86,8 @@ fun GoalDetailScreen(goalId: Long, onBack: () -> Unit, onEdit: (Goal) -> Unit) {
                         )
                         if (!v.archived) Button(onClick = { addAmount = true }) { Text("+ Ekle") }
                     }
+                    val left = g.target - v.amount
+                    GoalProgress(v, barHeight = 10.dp, trailing = if (left > 0) "$left kaldı" else null)
                 }
             }
         }

@@ -51,6 +51,16 @@ class GoalsTest {
         assertNull(Goals.stalledDays(v, today))
     }
 
+    @Test fun percentIsWholeNumberAndCapped() {
+        fun pct(target: Int, amount: Int) = Goals.build(
+            listOf(goal(target = target)), listOf(GoalEntry(1, d, amount)), emptyList(), emptyMap(), today,
+        ).single().percent
+        assertEquals(3, pct(1300, 50))
+        assertEquals(40, pct(300, 120))
+        assertEquals(100, pct(300, 310))
+        assertNull(pct(0, 50))
+    }
+
     @Test fun dueText() {
         assertEquals("42 gün kaldı", Goals.dueText(d + 42, today))
         assertEquals("Bugün son gün", Goals.dueText(d, today))
