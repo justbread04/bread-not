@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## v1.7.1 — 2026-12-09
+- Özet rutin odaklı yenilendi: "‹ Bu hafta ›" oklarıyla geçmiş haftalar görülebilir.
+- Rutin karnesi: her rutin için Pzt–Paz noktaları ve "yapılan / planlı", gruplara göre kartlar ve grup yüzdesi.
+- Miktarlı rutinlerde "Bu hafta 100 şınav · günde ort. 33,3 · ▲ +5" özeti (eski ortalama kartının yerine).
+- "⏱ Rutinlere ayırdığın süre" ve "✨ Haftanın öne çıkanları" (en verimli gün, aksatılmayan ve kaçırılan rutinler).
+
 ## v1.7.0 — 2026-12-09
 - Sayılı hedeflerde (ör. 50 / 1300 şınav) sayının altında **tamamlanma çubuğu** ve "%3 tamamlandı" yazısı; yüzde girilen sayıdan otomatik hesaplanır. Hedef detayında kalan miktar da yazar ("1250 kaldı").
 - Ayarlar açıkken alt menüdeki Bugün / Hedefler / Özet'e basınca doğrudan o sayfaya gidilir (önceden sekmeye dönünce yine Ayarlar açılıyordu).

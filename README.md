@@ -33,8 +33,11 @@ Fikir basit: uygulamayı açtığında **Bugün** ekranı sana ne yapman gerekti
 - Bağlı rutinlerin serisi hedef kartında görünür.
 
 ### 📊 Özet
-- Haftanın bitirilen görevleri ve rutinlerin nasıl gittiği
-- En uzun aktif serin, miktarlı rutinlerin günlük ortalaması
+- **‹ Bu hafta ›**: oklarla geçmiş haftalara bakılabilir
+- **📋 Rutin karnesi**: her rutin için Pzt–Paz noktaları (● yaptın, ○ kaçırdın), "yapılan / planlı" ve grup yüzdesi
+- Miktarlı rutinlerde haftalık toplam ve günlük ortalama ("Bu hafta 100 şınav · günde ort. 33,3 · ▲ +5")
+- **⏱ Rutinlere ayırdığın süre** ve **✨ Haftanın öne çıkanları** (en verimli gün, aksatılmayan ve kaçırılan rutinler)
+- Biten görevler, en uzun aktif seri ve rozetler
 - **Haftalık hedef değerlendirmesi**: ✅ ilerledi / ⏸ durdu (7 gündür ilerleme yoksa)
 
 ### ⚙️ Ayarlar

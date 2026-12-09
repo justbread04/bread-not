@@ -21,5 +21,6 @@ _(henüz yok)_
 - v1.5.0: Ayarlar sayfası (tema, renkler, yazı boyutu, hakkında)
 - v1.6.0: Bağlı rutin miktarı hedefe eklenir, hedef adımları kaldırıldı, rutin grupları
 - v1.7.0: Hedeflerde % tamamlanma çubuğu, Ayarlar'dan alt menüyle çıkış, "Binlik kulüp" rozeti
+- v1.7.1: Rutin odaklı Özet (hafta okları, rutin karnesi, süre, öne çıkanlar)
 
 Ayrıntılar için bkz. [CHANGELOG.md](CHANGELOG.md)
