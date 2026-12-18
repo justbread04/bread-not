@@ -34,7 +34,7 @@ fun PalettePicker(onPick: (Palette) -> Unit) {
     }
 }
 
-/** Paletin kendi arka planı üstünde ana, rutin ve tamam renkleri. */
+/** Paletin kendi arka planı üstünde ana, hedef ve görev renkleri. */
 @Composable
 private fun PaletteOption(p: Palette, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
@@ -48,7 +48,7 @@ private fun PaletteOption(p: Palette, selected: Boolean, modifier: Modifier, onC
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(p.primary, p.habit, p.good).distinct().forEach { Dot(it) }
+            listOf(p.primary, p.goal, p.todo).distinct().forEach { Dot(it) }
         }
         Text(
             (if (selected) "✓ " else "") + p.label,

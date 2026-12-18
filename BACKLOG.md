@@ -23,5 +23,6 @@ _(henüz yok)_
 - v1.7.0: Hedeflerde % tamamlanma çubuğu, Ayarlar'dan alt menüyle çıkış, "Binlik kulüp" rozeti
 - v1.7.1: Rutin odaklı Özet (hafta okları, rutin karnesi, süre, öne çıkanlar)
 - v1.7.2: Özet sadeleşti (mesaj, öne çıkanlar ve en uzun seri kaldırıldı)
+- v1.8.0: Göz yormayan 4 yeni renk paleti (Kum ve Adaçayı, Sis Mavisi, Gece Ormanı, Mürekkep ve Lavanta)
 
 Ayrıntılar için bkz. [CHANGELOG.md](CHANGELOG.md)

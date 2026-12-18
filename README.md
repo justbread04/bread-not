@@ -43,7 +43,7 @@ Fikir basit: uygulamayı açtığında **Bugün** ekranı sana ne yapman gerekti
 ### ⚙️ Ayarlar
 Her sekmenin sağ üstündeki ⚙️ ikonundan açılır.
 - **Tema:** Sistem / Açık / Koyu
-- **🎨 Renkler:** açık temada *Odak ve Dopamin* ya da *Zihinsel Dinginlik*, koyu temada *Gece ve Minimal* ya da *Yüksek Enerji*
+- **🎨 Renkler:** açık temada *Kum ve Adaçayı* ya da *Sis Mavisi*, koyu temada *Gece Ormanı* ya da *Mürekkep ve Lavanta* (göz yormayan yumuşak zeminler)
 - **Yazı boyutu:** Küçük / Orta / Büyük
 - **Hakkında:** sürüm ve GitHub linki
 

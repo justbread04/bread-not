@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## v1.8.0 — 2026-12-18
+- Göz yormayan 4 yeni renk paleti eskilerin yerine geldi: açık temada **Kum ve Adaçayı** ve **Sis Mavisi**, koyu temada **Gece Ormanı** ve **Mürekkep ve Lavanta**. Saf beyaz/siyah yerine yumuşak zeminler; tüm yazılar okunaklılık sınırını (4.5:1) geçer. Eski palet seçili olanlar otomatik olarak yeni varsayılana geçer.
+- Ayarlar'daki palet kutuları ana, hedef ve görev renklerini gösterir.
+
 ## v1.7.2 — 2026-12-09
 - Özet sadeleşti: üstteki motivasyon mesajı, "✨ Haftanın öne çıkanları" ve "En uzun aktif rutin serin" kaldırıldı.
 
