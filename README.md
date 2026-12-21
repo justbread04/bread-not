@@ -37,7 +37,7 @@ Fikir basit: uygulamayı açtığında **Bugün** ekranı sana ne yapman gerekti
 - **📋 Rutin karnesi**: her rutin için Pzt–Paz noktaları (● yaptın, ○ kaçırdın), "yapılan / planlı" ve grup yüzdesi
 - Miktarlı rutinlerde haftalık toplam ve günlük ortalama ("Bu hafta 100 şınav · günde ort. 33,3 · ▲ +5")
 - **⏱ Rutinlere ayırdığın süre**
-- Biten görevler ve rozetler
+- Biten görevler ve 15 seviyelik rozetler (İlk İz → Sonsuz), en uzun rutin serine göre açılır
 - **Haftalık hedef değerlendirmesi**: ✅ ilerledi / ⏸ durdu (7 gündür ilerleme yoksa)
 
 ### ⚙️ Ayarlar
@@ -48,7 +48,7 @@ Her sekmenin sağ üstündeki ⚙️ ikonundan açılır.
 - **Hakkında:** sürüm ve GitHub linki
 
 ### 🔔 Bildirimler
-- Belirlediğin saatte rutin hatırlatması
+- **⏰ Saat kaçta yapacaksın?** Görev ya da rutin eklerken saat seçilir (08:00, 09:00, 12:00, 18:00, 21:00 ya da başka saat). O saatte hâlâ yapılmadıysa tam dakikasında, işin adına göre yazılmış özel bir bildirim gelir (ör. 💊 takviye, 📚 kitap, 📞 arama, 💳 fatura); her gün farklı bir cümleyle. Bugün ekranında saat görünür, geçince kırmızı "saati geçti" yazar.
 - Akşam 21:00'de "🔥 Serin bozulmak üzere" uyarısı
 - Pazar akşamı haftalık özet bildirimi (duran hedefler dahil)
 
@@ -93,8 +93,8 @@ app/src/main/java/com/breadnot/app/
 │   ├── summary/  Haftalık özet
 │   ├── settings/ Ayarlar ve palet seçici
 │   └── theme/    Paletten Material 3 teması
-└── work/      CheckWorker (hatırlatma, seri uyarısı, pazar özeti), Notifier
-app/schemas/   Room şema geçmişi (v1 → v10)
+└── work/      ReminderAlarm (tam saatli hatırlatmalar), CheckWorker (yedek kontrol, seri uyarısı, pazar özeti), Notifier
+app/schemas/   Room şema geçmişi (v1 → v11)
 ```
 
 ## Derleme ve çalıştırma

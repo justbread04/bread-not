@@ -19,7 +19,7 @@ data class Habit(
     val daysMask: Int = 0b1111111,
     /** WEEKLY için: haftada kaç kez. */
     val timesPerWeek: Int = 3,
-    /** Gün içindeki dakika (ör. 8:30 = 510). null = hatırlatma yok. */
+    /** Gün içindeki dakika (ör. 8:30 = 510). Planlı günlerde o saatte yapılmadıysa hatırlatılır. null = yok. */
     val reminderMinute: Int? = null,
     val createdDay: Long,
     /** Dondurma hakkı kontrolünün en son yapıldığı gün. */
@@ -80,6 +80,8 @@ data class Todo(
     @ColumnInfo(defaultValue = "0") val dayAmount: Int = 0,
     /** [dayAmount]'un ait olduğu gün (epochDay). */
     @ColumnInfo(defaultValue = "0") val amountDay: Long = 0,
+    /** Gün içinde yapılacağı saat (dakika, ör. 9:00 = 540). Bitene kadar her gün o saatte hatırlatılır. null = yok. */
+    val reminderMinute: Int? = null,
 ) {
     val isProgress: Boolean get() = target > 0
 }

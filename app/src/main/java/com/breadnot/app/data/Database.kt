@@ -31,6 +31,9 @@ interface TodoDao {
 
     @Delete
     suspend fun delete(todo: Todo)
+
+    @Query("SELECT * FROM todos WHERE done = 0")
+    suspend fun open(): List<Todo>
 }
 
 @Dao
@@ -119,7 +122,7 @@ interface GoalDao {
 
 @Database(
     entities = [Habit::class, HabitLog::class, Todo::class, Goal::class, GoalEntry::class, RoutineGroup::class],
-    version = 10,
+    version = 11,
     exportSchema = true,
     // 2: takviyeler (habits'e yeni sütunlar + dose_logs). Mevcut veriler korunur.
     // 3: giderler kaldırıldı (tablolar silinir), yapılacaklar ve seri miktarı (ör. sayfa) eklendi.
@@ -138,6 +141,8 @@ interface GoalDao {
         AutoMigration(from = 8, to = 9, spec = DropGoalSteps::class),
         // 10: rutin grupları (Bugün'de kendi başlığı altında).
         AutoMigration(from = 9, to = 10),
+        // 11: görevlere "saat kaçta" hatırlatması.
+        AutoMigration(from = 10, to = 11),
     ],
 )
 abstract class AppDatabase : RoomDatabase() {

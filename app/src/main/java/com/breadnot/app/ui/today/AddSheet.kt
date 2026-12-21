@@ -1,5 +1,6 @@
 package com.breadnot.app.ui.today
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -21,7 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -45,6 +45,7 @@ import com.breadnot.app.data.Frequency
 import com.breadnot.app.data.Habit
 import com.breadnot.app.data.Todo
 import com.breadnot.app.domain.Fmt
+import com.breadnot.app.domain.Reminders
 import com.breadnot.app.ui.ConfirmDialog
 import com.breadnot.app.ui.DayPickerDialog
 import com.breadnot.app.ui.Hint
@@ -93,6 +94,9 @@ private fun quotaHint(goal: Int?, done: Int, w: When, todayKey: Long, soonDays: 
 }
 
 private val units = listOf("sayfa", "dakika", "km", "tekrar", "bölüm")
+
+/** Hızlı saat seçenekleri (dakika): 08:00, 09:00, 12:00, 18:00, 21:00. */
+private val quickTimes = listOf(480, 540, 720, 1080, 1260)
 
 /**
  * Tek ekleme yeri. Önce ne zaman yapılacağını, sonra nasıl takip edileceğini seçersin:
@@ -144,7 +148,7 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
     var daysMask by remember { mutableIntStateOf(habit?.daysMask?.takeIf { habit.frequency == Frequency.DAYS } ?: 0b0011111) }
     var times by remember { mutableIntStateOf(habit?.timesPerWeek ?: 3) }
     var interval by remember { mutableIntStateOf(habit?.intervalDays?.coerceAtLeast(2) ?: 2) }
-    var reminder by remember { mutableStateOf(habit?.reminderMinute) }
+    var reminder by remember { mutableStateOf(habit?.reminderMinute ?: todo?.reminderMinute) }
     val groups by repo.observeGroups().collectAsState(emptyList())
     var groupId by remember { mutableStateOf(habit?.groupId) }
     var newGroup by remember { mutableStateOf(false) }
@@ -203,6 +207,7 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
                     },
                     unit = if (track == Track.TOTAL) unit.trim() else "",
                     target = if (track == Track.TOTAL) goalN ?: 0 else 0,
+                    reminderMinute = reminder,
                 )
             )
             onSaved(
@@ -357,15 +362,34 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
                 Hint("İsteğe bağlı. Bugün ekranında rutinin altında görünür.")
             }
 
-            // ---- Hatırlatıcı (sadece rutinlerde) ----
-            if (whenMode == When.REPEAT) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Label("⏰ Hatırlatıcı")
-                        Hint(reminder?.let { "Planlı günlerde ${Fmt.time(it)}" } ?: "Kapalı")
+            // ---- Saat kaçta? ----
+            Label("⏰ Saat kaçta yapacaksın?")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(reminder == null, { reminder = null }, { Text("Saat yok") })
+                (quickTimes + listOfNotNull(reminder)).distinct().sorted().forEach { m ->
+                    FilterChip(reminder == m, { reminder = m }, { Text(Fmt.time(m)) })
+                }
+                AssistChip(onClick = { pickTime = true }, label = { Text("🕐 Başka saat…") })
+            }
+            val at = reminder
+            if (at == null) {
+                Hint("İsteğe bağlı. Saat seçersen o saatte hâlâ yapılmadıysa sana hatırlatırım.")
+            } else {
+                Hint(
+                    "Saat ${Fmt.time(at)} olduğunda hâlâ yapılmadıysa sana özel bir bildirim gönderirim" +
+                        if (whenMode == When.REPEAT) " (planlı günlerde)." else " (bitirene kadar her gün)."
+                )
+                if (text.isNotBlank()) {
+                    val m = Reminders.message(text, habit?.emoji, habit?.id ?: todo?.id ?: 0, todayKey)
+                    Column(
+                        Modifier.fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.medium)
+                            .padding(12.dp)
+                    ) {
+                        Text("Bildirim örneği", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(m.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                        Text(m.text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    if (reminder != null) TextButton(onClick = { pickTime = true }) { Text("Saati değiştir") }
-                    Switch(checked = reminder != null, onCheckedChange = { on -> if (on) pickTime = true else reminder = null })
                 }
             }
 

@@ -47,6 +47,7 @@ import com.breadnot.app.data.Repository
 import com.breadnot.app.data.Todo
 import com.breadnot.app.domain.AppColors
 import com.breadnot.app.domain.Fmt
+import com.breadnot.app.domain.Reminders
 import com.breadnot.app.domain.StreakInfo
 import com.breadnot.app.domain.Streaks
 import com.breadnot.app.domain.TodoBucket
@@ -57,8 +58,10 @@ import com.breadnot.app.ui.SectionCard
 import com.breadnot.app.ui.appViewModel
 import com.breadnot.app.ui.currentDay
 import com.breadnot.app.ui.goals.CompleteGoalDialog
+import androidx.compose.runtime.produceState
 import java.time.LocalDate
 import java.time.LocalTime
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -207,12 +210,18 @@ fun TodayScreen(onEdit: (AddTarget) -> Unit, onSettings: () -> Unit) {
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f).clickable { onEdit(AddTarget.EditHabit(r.habit)) }) {
                                 Text(r.habit.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                val at = r.habit.reminderMinute
+                                val now = rememberNowMinute()
+                                val passed = at != null && now >= at && r.info.scheduledToday && !r.info.doneToday &&
+                                    !(r.info.weekly && r.info.doneThisWeek >= r.habit.timesPerWeek)
                                 Text(
                                     (if (r.info.weekly) "Bu hafta ${r.info.doneThisWeek}/${r.habit.timesPerWeek}" else r.habit.frequencyText()) +
-                                        (if (r.habit.minutes > 0) " · ⏱ ${r.habit.minutes} dk" else ""),
+                                        (if (r.habit.minutes > 0) " · ⏱ ${r.habit.minutes} dk" else "") +
+                                        (if (at != null && !passed) " · ⏰ ${Fmt.time(at)}" else ""),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
+                                if (passed) TimeLine(at!!, passed = true)
                                 AmountLine(r.habit, r.amount) { vm.setAmount(r.habit, it) }
                             }
                             StreakFlame(r.info)
@@ -346,6 +355,9 @@ private fun TaskRow(t: Todo, today: LocalDate, onToggle: () -> Unit, onProgress:
                     color = if (late) AppColors.lateColor else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            if (!t.done) t.reminderMinute?.let { at ->
+                TimeLine(at, passed = Reminders.todoPending(t, today) && rememberNowMinute() >= at)
+            }
         }
     }
     if (ask) {
@@ -359,4 +371,29 @@ private fun TaskRow(t: Todo, today: LocalDate, onToggle: () -> Unit, onProgress:
             onDismiss = { ask = false },
         )
     }
+}
+
+private fun nowMinute(): Int = LocalTime.now().let { it.hour * 60 + it.minute }
+
+/** Şu anki dakika; ekran açıkken saat geçince "saati geçti" kendiliğinden görünsün diye yarım dakikada bir güncellenir. */
+@Composable
+private fun rememberNowMinute(): Int {
+    val now by produceState(nowMinute()) {
+        while (true) {
+            delay(30_000)
+            value = nowMinute()
+        }
+    }
+    return now
+}
+
+/** "⏰ 09:00", saati geçmiş ve yapılmamışsa kırmızı "⏰ 09:00 · saati geçti". */
+@Composable
+private fun TimeLine(minute: Int, passed: Boolean) {
+    Text(
+        "⏰ ${Fmt.time(minute)}" + if (passed) " · saati geçti" else "",
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = if (passed) FontWeight.SemiBold else FontWeight.Normal,
+        color = if (passed) AppColors.lateColor else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }

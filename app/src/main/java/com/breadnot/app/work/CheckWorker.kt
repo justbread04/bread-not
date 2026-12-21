@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit
 /**
  * 15 dakikada bir çalışır:
  *  - kaçırılan günlere dondurma hakkı uygular
- *  - görev hatırlatmaları, akşam "serin bozulmak üzere" uyarısı
+ *  - saati gelmiş hatırlatmalar (tam saatli alarm kaçarsa yedek), akşam "serin bozulmak üzere" uyarısı
  *  - pazar akşamı haftalık özet (duran hedefler dahil)
  */
 class CheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -29,9 +29,13 @@ class CheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         val now = LocalDateTime.now()
         val today = now.toLocalDate()
         val dayKey = today.toEpochDay()
-        val minute = now.hour * 60 + now.minute
 
         repo.reconcileStreaks(today)
+        // Alarm kaçtıysa (telefon kapalıydı vb.) saati gelmiş hatırlatmalar burada gönderilir.
+        ReminderAlarm.notifyDue(applicationContext, repo, now)
+        ReminderAlarm.reschedule(applicationContext, repo)
+
+        // Akşam "serin bozulmak üzere" uyarısı.
 
         for ((habit, logs) in repo.habitsWithLogs()) {
             val info = Streaks.compute(habit, logs, today)
@@ -39,16 +43,6 @@ class CheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
             if (habit.frequency == Frequency.WEEKLY && info.doneThisWeek >= habit.timesPerWeek) continue
             if (!info.scheduledToday) continue
 
-            val reminder = habit.reminderMinute
-            if (reminder != null && minute >= reminder && prefs.shouldNotify("remind_${habit.id}", dayKey)) {
-                Notifier.show(
-                    applicationContext, (1000 + habit.id).toInt(), Notifier.CH_HABITS,
-                    "${habit.emoji} ${habit.name}",
-                    if (info.current > 0) "Zamanı geldi! ${info.current} ${info.unit}lük serin devam etsin."
-                    else "Zamanı geldi! Bugün yeni bir seriye başla.",
-                    "today",
-                )
-            }
             if (!info.weekly && info.current > 0 && now.hour >= 21 &&
                 prefs.shouldNotify("warn_${habit.id}", dayKey)
             ) {

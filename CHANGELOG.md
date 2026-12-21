@@ -1,5 +1,14 @@
 # Değişiklikler
 
+## v1.8.1 (2026-12-21)
+- **🏅 Yeni rozetler:** Özet'teki rozetler 15 seviyelik yeni görsellerle değişti: İlk İz, Ritim, Kalıp, Karat, Monolit, Mutlak, Eksen, Matris, Prizma, Çelik, Zirve, Kronos, Kadran, Öz, Sonsuz. Seviyeler en uzun rutin serine göre açılır (1, 3, 7, 14, 21, 30, 45, 60, 90, 120, 180, 240, 300, 365, 500 gün); kilitli olanlar gri görünür. Başlığın altında sonraki seviyeye kaç gün kaldığı yazar.
+- **⏰ Saat kaçta yapacaksın?** Artık hem görevlerde hem rutinlerde Ekle sayfasında saat sorulur: Saat yok, 08:00, 09:00, 12:00, 18:00, 21:00 ya da 🕐 Başka saat.
+- O saatte iş hâlâ yapılmadıysa **tam dakikasında** bildirim gelir. Mesajı uygulama işin adına göre yazar (💊 takviye, 📚 kitap, 🏃 spor, 📞 arama, 💳 fatura, 🧠 ders…) ve her gün farklı bir cümle seçer; rutinlerde seri de hatırlatılır. Ekle sayfasında bildirimin örneği görünür.
+- Görevlerde hatırlatma bitirene kadar her gün, rutinlerde planlı günlerde gelir; günde en fazla bir kez.
+- Bugün ekranında saat "⏰ 09:00" olarak görünür; saati geçmiş ve yapılmamışsa ekran açıkken bile kendiliğinden kırmızı "saati geçti" olur.
+- Telefon yeniden açılınca ya da saat dilimi değişince hatırlatmalar yeniden kurulur.
+- Veritabanı v11: görevlere hatırlatma saati sütunu eklendi (veriler korunur).
+
 ## v1.8.0 — 2026-12-18
 - Göz yormayan 4 yeni renk paleti eskilerin yerine geldi: açık temada **Kum ve Adaçayı** ve **Sis Mavisi**, koyu temada **Gece Ormanı** ve **Mürekkep ve Lavanta**. Saf beyaz/siyah yerine yumuşak zeminler; tüm yazılar okunaklılık sınırını (4.5:1) geçer. Eski palet seçili olanlar otomatik olarak yeni varsayılana geçer.
 - Ayarlar'daki palet kutuları ana, hedef ve görev renklerini gösterir.

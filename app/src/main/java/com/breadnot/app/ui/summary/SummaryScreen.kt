@@ -1,5 +1,7 @@
 package com.breadnot.app.ui.summary
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +26,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -31,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.breadnot.app.R
 import com.breadnot.app.data.GoalParts
 import com.breadnot.app.data.Habit
 import com.breadnot.app.data.LogKind
@@ -59,9 +65,29 @@ import kotlinx.coroutines.flow.stateIn
 
 data class Stat(val emoji: String, val label: String, val now: Long, val prev: Long)
 
-data class Badge(val emoji: String, val name: String, val desc: String, val progress: Int, val goal: Int) {
+/** Seviye rozeti: en uzun rutin serisi [goal] güne ulaşınca kazanılır. */
+data class Badge(val level: Int, @DrawableRes val icon: Int, val name: String, val desc: String, val progress: Int, val goal: Int) {
     val earned get() = progress >= goal
 }
+
+/** 15 seviye: görsel, ad, kısa söz ve gereken seri (gün). */
+private val LEVELS = listOf(
+    Triple(R.drawable.badge_01, "İlk İz", "İlk adımın izi") to 1,
+    Triple(R.drawable.badge_02, "Ritim", "Sürekliliğin başlangıcı") to 3,
+    Triple(R.drawable.badge_03, "Kalıp", "Alışkanlığın temeli") to 7,
+    Triple(R.drawable.badge_04, "Karat", "Değerin ve saflığın ölçüsü") to 14,
+    Triple(R.drawable.badge_05, "Monolit", "Sarsılmaz duruş") to 21,
+    Triple(R.drawable.badge_06, "Mutlak", "Tam odak ve denge") to 30,
+    Triple(R.drawable.badge_07, "Eksen", "Yörüngeni kendin çiz") to 45,
+    Triple(R.drawable.badge_08, "Matris", "Kusursuz sistem") to 60,
+    Triple(R.drawable.badge_09, "Prizma", "Zorluğu avantaja çevir") to 90,
+    Triple(R.drawable.badge_10, "Çelik", "Sınanmış ve sertleşmiş") to 120,
+    Triple(R.drawable.badge_11, "Zirve", "Yükseklik korkusunu aş") to 180,
+    Triple(R.drawable.badge_12, "Kronos", "Zamanın hakimi") to 240,
+    Triple(R.drawable.badge_13, "Kadran", "Yönü ve ritmi belirle") to 300,
+    Triple(R.drawable.badge_14, "Öz", "Sadece en saf irade") to 365,
+    Triple(R.drawable.badge_15, "Sonsuz", "Ebedi ve sarsılmaz zirve") to 500,
+)
 
 /** "Hedefler bu hafta" satırı. [stalledDays] doluysa hedef ⏸ durdu. */
 data class GoalReview(val name: String, val progress: String?, val stalledDays: Int?)
@@ -142,15 +168,9 @@ class SummaryViewModel(repo: Repository) : ViewModel() {
             val i = Streaks.compute(h, logs[h.id].orEmpty(), today)
             if (i.weekly) i.best * 7 else i.best
         } ?: 0
-        val badges = listOf(
-            Badge("🌱", "İlk adım", "İlk görevini bitir", todos.count { it.done }, 1),
-            Badge("🔥", "Bir hafta", "7 günlük seri yap", bestEver, 7),
-            Badge("🌕", "Bir ay", "30 günlük seri yap", bestEver, 30),
-            Badge("💯", "Yüz gün", "100 günlük seri yap", bestEver, 100),
-            Badge("✅", "İş bitirici", "20 görevi bitir", todos.count { it.done }, 20),
-            Badge("🎯", "Hedef avcısı", "Bir toplam hedefi tamamla", todos.count { it.isProgress && it.done }, 1),
-            Badge("🏆", "Binlik kulüp", "Rutinlere toplam 1000 birim gir", amounts.values.sumOf { it.values.sum() }, 1000),
-        )
+        val badges = LEVELS.mapIndexed { i, (info, days) ->
+            Badge(i + 1, info.first, info.second, info.third, bestEver, days)
+        }
 
         val goals = if (off != 0) emptyList() else Goals.build(goalParts.goals, goalParts.entries, habits, logs, today)
             .filter { !it.archived }
@@ -199,12 +219,19 @@ fun SummaryScreen(onSettings: () -> Unit) {
         }
         if (s.goals.isNotEmpty()) item { GoalsWeekCard(s.goals) }
         item {
-            Text(
-                "Rozetler  ${s.badges.count { it.earned }}/${s.badges.size}",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 8.dp),
-            )
+            Column(Modifier.padding(top = 8.dp)) {
+                Text(
+                    "Rozetler  ${s.badges.count { it.earned }}/${s.badges.size}",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+                val best = s.badges.firstOrNull()?.progress ?: 0
+                val next = s.badges.firstOrNull { !it.earned }
+                Hint(
+                    "En uzun serin $best gün. " + (next?.let { "Sonraki: Seviye ${it.level} · ${it.name} (${it.goal} gün, ${it.goal - best} gün kaldı)." }
+                        ?: "Tüm seviyeleri tamamladın! ♾️")
+                )
+            }
         }
         s.badges.chunked(3).forEach { row ->
             item {
@@ -402,11 +429,21 @@ private fun BadgeTile(b: Badge, modifier: Modifier) {
             .padding(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(if (b.earned) b.emoji else "🔒", fontSize = 30.sp, modifier = Modifier.alpha(if (b.earned) 1f else 0.6f))
-        Spacer(Modifier.height(4.dp))
-        Text(b.name, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, maxLines = 1)
+        Image(
+            painterResource(b.icon),
+            contentDescription = b.name,
+            modifier = Modifier.size(64.dp).alpha(if (b.earned) 1f else 0.35f),
+            // Kazanılmamış rozet gri görünür.
+            colorFilter = if (b.earned) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }),
+        )
+        Spacer(Modifier.height(6.dp))
+        Text("Seviye ${b.level}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
-            if (b.earned) "Kazanıldı" else "${b.progress.coerceAtMost(b.goal)}/${b.goal}",
+            (if (b.earned) "" else "🔒 ") + b.name,
+            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1,
+        )
+        Text(
+            if (b.earned) "Kazanıldı" else "${b.progress.coerceAtMost(b.goal)}/${b.goal} gün",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

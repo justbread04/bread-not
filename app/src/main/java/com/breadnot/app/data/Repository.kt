@@ -59,6 +59,9 @@ class Repository(db: AppDatabase, val prefs: Prefs) {
 
     suspend fun deleteTodo(todo: Todo) = todos.delete(todo)
 
+    /** Bitmemiş görevler (bildirimler için). */
+    suspend fun openTodos(): List<Todo> = todos.open()
+
     // ---------------- Rutinler (tekrarlayan, seri sayacıyla) ----------------
 
     fun observeHabits(): Flow<List<Habit>> = habits.observeHabits()
