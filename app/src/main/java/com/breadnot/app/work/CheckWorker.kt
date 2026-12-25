@@ -7,7 +7,6 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.breadnot.app.BreadNotApp
-import com.breadnot.app.data.Frequency
 import com.breadnot.app.domain.Goals
 import com.breadnot.app.domain.Streaks
 import java.time.DayOfWeek
@@ -16,7 +15,6 @@ import java.util.concurrent.TimeUnit
 
 /**
  * 15 dakikada bir çalışır:
- *  - kaçırılan günlere dondurma hakkı uygular
  *  - saati gelmiş hatırlatmalar (tam saatli alarm kaçarsa yedek), akşam "serin bozulmak üzere" uyarısı
  *  - pazar akşamı haftalık özet (duran hedefler dahil)
  */
@@ -30,26 +28,18 @@ class CheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         val today = now.toLocalDate()
         val dayKey = today.toEpochDay()
 
-        repo.reconcileStreaks(today)
         // Alarm kaçtıysa (telefon kapalıydı vb.) saati gelmiş hatırlatmalar burada gönderilir.
         ReminderAlarm.notifyDue(applicationContext, repo, now)
         ReminderAlarm.reschedule(applicationContext, repo)
 
-        // Akşam "serin bozulmak üzere" uyarısı.
-
-        for ((habit, logs) in repo.habitsWithLogs()) {
+        // Akşam "serin bozulmak üzere" uyarısı: sadece bugün yapılmazsa hafta artık tutmuyorsa.
+        if (now.hour >= 21) for ((habit, logs) in repo.habitsWithLogs()) {
             val info = Streaks.compute(habit, logs, today)
-            if (info.doneToday) continue
-            if (habit.frequency == Frequency.WEEKLY && info.doneThisWeek >= habit.timesPerWeek) continue
-            if (!info.scheduledToday) continue
-
-            if (!info.weekly && info.current > 0 && now.hour >= 21 &&
-                prefs.shouldNotify("warn_${habit.id}", dayKey)
-            ) {
+            if (info.lastChance && info.scheduledToday && prefs.shouldNotify("warn_${habit.id}", dayKey)) {
                 Notifier.show(
                     applicationContext, (2000 + habit.id).toInt(), Notifier.CH_HABITS,
                     "🔥 Serin bozulmak üzere",
-                    "${habit.emoji} ${habit.name}: ${info.current} günlük serini kaybetme, gün bitmeden işaretle.",
+                    "${habit.emoji} ${habit.name}: bu hafta ${info.doneThisWeek}/${info.needed} gün. Bugün yapmazsan ${info.current} günlük serin bozulur.",
                     "today",
                 )
             }

@@ -12,7 +12,6 @@ import androidx.compose.runtime.mutableStateOf
 import com.breadnot.app.ui.BreadNotRoot
 import com.breadnot.app.ui.theme.BreadNotTheme
 import com.breadnot.app.work.Notifier
-import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -44,14 +43,5 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         intent.getStringExtra(Notifier.EXTRA_ROUTE)?.let { pendingRoute.value = it }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        // Uygulamaya her dönüşte kaçırılan günleri güncelle.
-        val app = application as BreadNotApp
-        app.appScope.launch {
-            app.repo.reconcileStreaks()
-        }
     }
 }

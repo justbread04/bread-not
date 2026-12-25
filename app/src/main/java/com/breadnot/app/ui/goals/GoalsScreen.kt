@@ -151,7 +151,7 @@ fun goalLines(v: GoalView, today: LocalDate): List<String> = buildList {
         g.dueDay != null -> add("📅 ${Fmt.dayShort(LocalDate.ofEpochDay(g.dueDay))} · ${Goals.dueText(g.dueDay, today)}")
     }
     if (g.target > 0) add("🔢 ${v.amount} / ${g.target} ${g.unit}".trimEnd())
-    v.routines.forEach { (h, info) -> add("🔁 ${h.name} · 🔥 ${info.current} ${info.unit}") }
+    v.routines.forEach { (h, info) -> add("🔁 ${h.name} · 🔥 ${info.current} gün") }
 }
 
 @Composable

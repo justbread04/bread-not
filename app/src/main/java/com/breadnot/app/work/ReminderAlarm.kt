@@ -34,7 +34,7 @@ object ReminderAlarm {
             if (minute < at || !Reminders.habitPending(h, logs, today)) continue
             if (!prefs.shouldNotify("remind_${h.id}", day)) continue
             val info = Streaks.compute(h, logs, today)
-            val m = Reminders.message(h.name, h.emoji, h.id, day, info.current, info.unit)
+            val m = Reminders.message(h.name, h.emoji, h.id, day, info.current)
             Notifier.show(context, (1000 + h.id).toInt(), Notifier.CH_HABITS, m.title, m.text, "today")
         }
         for (t in repo.openTodos()) {

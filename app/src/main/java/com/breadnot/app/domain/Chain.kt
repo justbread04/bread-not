@@ -1,6 +1,5 @@
 package com.breadnot.app.domain
 
-import com.breadnot.app.data.Frequency
 import com.breadnot.app.data.Habit
 import com.breadnot.app.data.LogKind
 import java.time.DayOfWeek
@@ -16,9 +15,9 @@ import kotlin.math.sqrt
 data class Ring(
     /** Haftanın pazartesisi. */
     val monday: LocalDate,
-    /** O hafta rutinin yapıldığı gün sayısı (dondurulan günler sayılmaz). */
+    /** O hafta rutinin yapıldığı gün sayısı. */
     val done: Int,
-    /** Halkanın kapanması için gereken gün. */
+    /** Halkanın kapanması için gereken gün (bkz. [Streaks.needed]). */
     val goal: Int,
 ) {
     val closed: Boolean get() = done >= goal
@@ -31,10 +30,8 @@ data class Ring(
 /** Halkanın şekildeki yeri; [outX], [outY] zincirin dışına bakan birim yön. */
 data class RingSpot(val x: Float, val y: Float, val outX: Float, val outY: Float)
 
-/** Yıllık zincir: her pazartesi bir halka, haftada 4 gün yapılınca halka kapanır. */
+/** Yıllık zincir: her pazartesi bir halka, seriyi sürdüren hafta halkayı kapatır. */
 object Chain {
-    const val DAYS_TO_CLOSE = 4
-
     /** Haftanın ait olduğu zincir yılı, pazartesisinin yılıdır. */
     fun yearOf(day: LocalDate): Int = Streaks.weekStart(day).year
 
@@ -44,19 +41,10 @@ object Chain {
             .takeWhile { it.year == year }
             .toList()
 
-    /** Haftada 4 günden az planlı rutinlerde halka, planlı günlerin hepsi yapılınca kapanır. */
-    fun goal(habit: Habit, monday: LocalDate): Int {
-        val planned = if (habit.frequency == Frequency.WEEKLY) habit.timesPerWeek
-        else (0L..6L).count { Streaks.isScheduled(habit, monday.plusDays(it)) }
-        return planned.coerceIn(1, DAYS_TO_CLOSE)
-    }
-
-    fun rings(habit: Habit, logs: Map<Long, LogKind>, year: Int): List<Ring> = mondays(year).map { monday ->
-        Ring(
-            monday = monday,
-            done = (0L..6L).count { logs[monday.plusDays(it).toEpochDay()] == LogKind.DONE },
-            goal = goal(habit, monday),
-        )
+    fun rings(habit: Habit, logs: Map<Long, LogKind>, year: Int): List<Ring> {
+        val start = Streaks.startDay(habit, logs)
+        // Hiç planlı gün olmayan hafta boş halka kalır.
+        return mondays(year).map { Ring(it, Streaks.doneInWeek(logs, it), Streaks.needed(habit, it, start).coerceAtLeast(1)) }
     }
 
     /** Şeklin merkezden uzaklığı: dar yönde 1, uzun yönde [HALF_LENGTH] (halka payı hariç). */

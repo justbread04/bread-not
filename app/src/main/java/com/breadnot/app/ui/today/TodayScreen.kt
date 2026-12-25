@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.breadnot.app.data.Frequency
 import com.breadnot.app.data.Goal
 import com.breadnot.app.data.Habit
 import com.breadnot.app.data.RoutineGroup
@@ -210,12 +211,13 @@ fun TodayScreen(onEdit: (AddTarget) -> Unit, onSettings: () -> Unit) {
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f).clickable { onEdit(AddTarget.EditHabit(r.habit)) }) {
                                 Text(r.habit.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                val weekly = r.habit.frequency == Frequency.WEEKLY
                                 val at = r.habit.reminderMinute
                                 val now = rememberNowMinute()
                                 val passed = at != null && now >= at && r.info.scheduledToday && !r.info.doneToday &&
-                                    !(r.info.weekly && r.info.doneThisWeek >= r.habit.timesPerWeek)
+                                    !(weekly && r.info.doneThisWeek >= r.habit.timesPerWeek)
                                 Text(
-                                    (if (r.info.weekly) "Bu hafta ${r.info.doneThisWeek}/${r.habit.timesPerWeek}" else r.habit.frequencyText()) +
+                                    (if (weekly) "Bu hafta ${r.info.doneThisWeek}/${r.habit.timesPerWeek}" else r.habit.frequencyText()) +
                                         (if (r.habit.minutes > 0) " · ⏱ ${r.habit.minutes} dk" else "") +
                                         (if (at != null && !passed) " · ⏰ ${Fmt.time(at)}" else ""),
                                     style = MaterialTheme.typography.bodySmall,

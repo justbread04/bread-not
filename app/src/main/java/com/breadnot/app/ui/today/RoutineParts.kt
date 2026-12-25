@@ -106,6 +106,7 @@ fun AmountLine(habit: Habit, amount: Int, onAmount: (Int) -> Unit) {
     if (ask) HabitAmountDialog(habit, amount, onSave = { ask = false; onAmount(it) }, onDismiss = { ask = false })
 }
 
+/** 🔥 seri (gün) ve altında bu haftanın durumu. */
 @Composable
 fun StreakFlame(info: StreakInfo) {
     Column(horizontalAlignment = Alignment.End) {
@@ -119,7 +120,15 @@ fun StreakFlame(info: StreakInfo) {
                 color = if (info.current > 0) AppColors.habitColor else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Text(info.unit, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("gün", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Haftanın gereken günleri dolana kadar sayaç, dolunca ✓ ve ekstra günler.
+        Text(
+            if (!info.weekOk) "hafta ${info.doneThisWeek}/${info.needed}"
+            else if (info.extra > 0) "✓ +${info.extra} ekstra" else "✓ hafta tamam",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (info.weekOk) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (info.weekOk) AppColors.goodColor else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

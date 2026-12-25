@@ -23,7 +23,7 @@ Fikir basit: uygulamayı açtığında **Bugün** ekranı sana ne yapman gerekti
   - 📈 Toplam hedef: görevlerde "300 sayfa" gibi, ilerleme çubuğuyla. Son tarih varsa her gün **günlük pay** gösterilir ("Bugün 30 / 49 şınav"); pay dolunca o gün ✓ bitti sayılır.
 - **⏱ Ortalama süre**: rutinlere dakika girilebilir, Bugün'de "Her gün · ⏱ 15 dk" diye görünür.
 - **🗂 Rutin grupları**: benzer rutinleri kendi emojin ve başlığınla bir araya topla (ör. 💊 Takviyeler). Her grup Bugün'de ayrı kartta görünür; başlığa dokununca adı, emojisi değişir ya da grup silinir.
-- **🔥 Seri sayacı**: rutinler art arda günleri (ya da haftaları) sayar. Kaçırılan bir gün dondurma hakkıyla korunabilir.
+- **🔥 Seri sayacı**: rutini haftada en az 4 gün yaptıkça seri sürer ve yaptığın her gün eklenir. 4'ten fazlası ekstra sayılır ("✓ +1 ekstra"). Haftada 4 günden az planlı rutinlerde planlı günlerin hepsi yeter. Tutmayan haftada seri sıfırlanır.
 - Bir öğeye dokununca düzenleme ekranı açılır. Silme de oradadır.
 
 ### 🎯 Hedefler
@@ -38,7 +38,7 @@ Fikir basit: uygulamayı açtığında **Bugün** ekranı sana ne yapman gerekti
 - **📋 Rutin karnesi**: her rutin için Pzt–Paz noktaları (● yaptın, ○ kaçırdın), "yapılan / planlı" ve grup yüzdesi
 - Miktarlı rutinlerde haftalık toplam ve günlük ortalama ("Bu hafta 100 şınav · günde ort. 33,3 · ▲ +5")
 - **⏱ Rutinlere ayırdığın süre**
-- Biten görevler ve 15 seviyelik rozetler (İlk İz → Sonsuz), en uzun rutin serine göre açılır
+- Biten görevler ve 15 seviyelik rozetler (İlk İz → Sonsuz), en iyi rutininin puanıyla açılır: seriyi sürdüren haftalarda yapılan her gün 1 puan
 - **Haftalık hedef değerlendirmesi**: ✅ ilerledi / ⏸ durdu (7 gündür ilerleme yoksa)
 
 ### ⚙️ Ayarlar
@@ -50,7 +50,7 @@ Her sekmenin sağ üstündeki ⚙️ ikonundan açılır.
 
 ### 🔔 Bildirimler
 - **⏰ Saat kaçta yapacaksın?** Görev ya da rutin eklerken saat seçilir (08:00, 09:00, 12:00, 18:00, 21:00 ya da başka saat). O saatte hâlâ yapılmadıysa tam dakikasında, işin adına göre yazılmış özel bir bildirim gelir (ör. 💊 takviye, 📚 kitap, 📞 arama, 💳 fatura); her gün farklı bir cümleyle. Bugün ekranında saat görünür, geçince kırmızı "saati geçti" yazar.
-- Akşam 21:00'de "🔥 Serin bozulmak üzere" uyarısı
+- Akşam 21:00'de "🔥 Serin bozulmak üzere" uyarısı (sadece bugün yapmazsan hafta tutmayacaksa)
 - Pazar akşamı haftalık özet bildirimi (duran hedefler dahil)
 
 ---
@@ -95,7 +95,7 @@ app/src/main/java/com/breadnot/app/
 │   ├── settings/ Ayarlar ve palet seçici
 │   └── theme/    Paletten Material 3 teması
 └── work/      ReminderAlarm (tam saatli hatırlatmalar), CheckWorker (yedek kontrol, seri uyarısı, pazar özeti), Notifier
-app/schemas/   Room şema geçmişi (v1 → v11)
+app/schemas/   Room şema geçmişi (v1 → v12)
 ```
 
 ## Derleme ve çalıştırma

@@ -22,8 +22,6 @@ data class Habit(
     /** Gün içindeki dakika (ör. 8:30 = 510). Planlı günlerde o saatte yapılmadıysa hatırlatılır. null = yok. */
     val reminderMinute: Int? = null,
     val createdDay: Long,
-    /** Dondurma hakkı kontrolünün en son yapıldığı gün. */
-    val lastReconciledDay: Long,
     /** INTERVAL için: kaç günde bir. */
     @ColumnInfo(defaultValue = "1") val intervalDays: Int = 1,
     /** Miktar takibi birimi (ör. "sayfa"). Boş = takip yok. */
@@ -46,7 +44,7 @@ data class RoutineGroup(
     val title: String get() = "$emoji $name"
 }
 
-enum class LogKind { DONE, FROZEN }
+enum class LogKind { DONE }
 
 @Entity(tableName = "habit_logs", primaryKeys = ["habitId", "day"], indices = [Index("habitId")])
 data class HabitLog(

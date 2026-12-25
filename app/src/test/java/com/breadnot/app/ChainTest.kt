@@ -13,10 +13,8 @@ import kotlin.math.hypot
 
 class ChainTest {
     private val monday = LocalDate.of(2027, 1, 4)
-    private fun habit(f: Frequency = Frequency.DAILY, mask: Int = 0b1111111, times: Int = 3, interval: Int = 1) = Habit(
-        id = 1, name = "R", frequency = f, daysMask = mask, timesPerWeek = times, intervalDays = interval,
-        createdDay = monday.toEpochDay(), lastReconciledDay = monday.toEpochDay(),
-    )
+    private fun habit(f: Frequency = Frequency.DAILY, times: Int = 3) =
+        Habit(id = 1, name = "R", frequency = f, timesPerWeek = times, createdDay = monday.toEpochDay())
     private fun done(vararg days: Int) = days.associate { monday.toEpochDay() + it to LogKind.DONE }
 
     @Test fun yearHasOneRingPerMonday() {
@@ -44,20 +42,10 @@ class ChainTest {
         assertEquals(1, ring(6, 7).done)
     }
 
-    @Test fun frozenDayDoesNotFillRing() {
-        val logs = done(0, 1, 2) + (monday.toEpochDay() + 3 to LogKind.FROZEN)
-        assertEquals(3, Chain.rings(habit(), logs, 2027).first().done)
-    }
-
-    @Test fun rareRoutinesCloseWithAllPlannedDays() {
-        assertEquals(4, Chain.goal(habit(), monday))
-        assertEquals(2, Chain.goal(habit(Frequency.WEEKLY, times = 2), monday))
-        assertEquals(4, Chain.goal(habit(Frequency.WEEKLY, times = 6), monday))
-        assertEquals(1, Chain.goal(habit(Frequency.DAYS, mask = 0b1), monday))
-        // 2 günde bir: hafta sırayla 4 ve 3 planlı güne denk gelir.
-        val every2 = habit(Frequency.INTERVAL, interval = 2)
-        assertEquals(4, Chain.goal(every2, monday))
-        assertEquals(3, Chain.goal(every2, monday.plusWeeks(1)))
+    @Test fun rareRoutineRingClosesWithPlannedDays() {
+        val ring = Chain.rings(habit(Frequency.WEEKLY, times = 2), done(1, 4), 2027).first()
+        assertEquals(2, ring.goal)
+        assertTrue(ring.closed)
     }
 
     @Test fun spotsNeverOverlap() {

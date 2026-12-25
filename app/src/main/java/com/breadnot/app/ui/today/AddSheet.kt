@@ -146,7 +146,7 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
 
     var frequency by remember { mutableStateOf(habit?.frequency ?: Frequency.DAILY) }
     var daysMask by remember { mutableIntStateOf(habit?.daysMask?.takeIf { habit.frequency == Frequency.DAYS } ?: 0b0011111) }
-    var times by remember { mutableIntStateOf(habit?.timesPerWeek ?: 3) }
+    var times by remember { mutableIntStateOf(habit?.timesPerWeek ?: 4) }
     var interval by remember { mutableIntStateOf(habit?.intervalDays?.coerceAtLeast(2) ?: 2) }
     var reminder by remember { mutableStateOf(habit?.reminderMinute ?: todo?.reminderMinute) }
     val groups by repo.observeGroups().collectAsState(emptyList())
@@ -176,7 +176,7 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
 
     fun save() = scope.launch {
         if (whenMode == When.REPEAT) {
-            val base = habit ?: Habit(name = "", createdDay = 0, lastReconciledDay = 0)
+            val base = habit ?: Habit(name = "", createdDay = 0)
             repo.saveHabit(
                 base.copy(
                     name = text.trim(),
@@ -474,11 +474,11 @@ private fun RepeatOptions(
     }
     Hint(
         when (frequency) {
-            Frequency.DAILY -> "Her gün Bugün'de çıkar; yaptığın her gün seri 🔥 +1."
-            Frequency.DAYS -> "Sadece seçtiğin günlerde çıkar; diğer günler seriyi bozmaz."
-            Frequency.INTERVAL -> (if (isNew) "İlk günü bugün" else "Eklediğin günden itibaren sayılır") + "; ara günler seriyi bozmaz."
-            Frequency.WEEKLY -> "Hafta boyunca çıkar; hedefi tuttuğun her hafta seri +1."
-        }
+            Frequency.DAILY -> "Her gün Bugün'de çıkar."
+            Frequency.DAYS -> "Sadece seçtiğin günlerde çıkar."
+            Frequency.INTERVAL -> (if (isNew) "İlk günü bugün" else "Eklediğin günden itibaren sayılır") + "."
+            Frequency.WEEKLY -> "Hafta boyunca çıkar."
+        } + " Haftada en az 4 gün yaparsan 🔥 serin sürer, fazlası ekstra puan kazandırır. Daha seyrek planladıysan planlı günlerin hepsi yeter."
     )
 }
 

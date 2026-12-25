@@ -2,7 +2,6 @@ package com.breadnot.app.data
 
 import com.breadnot.app.domain.GoalView
 import com.breadnot.app.domain.Goals
-import com.breadnot.app.domain.Streaks
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -73,8 +72,7 @@ class Repository(db: AppDatabase, val prefs: Prefs) {
 
     suspend fun saveHabit(habit: Habit) {
         if (habit.id == 0L) {
-            val today = LocalDate.now().toEpochDay()
-            habits.upsert(habit.copy(createdDay = today, lastReconciledDay = today - 1))
+            habits.upsert(habit.copy(createdDay = LocalDate.now().toEpochDay()))
         } else {
             habits.upsert(habit)
         }
@@ -133,20 +131,6 @@ class Repository(db: AppDatabase, val prefs: Prefs) {
         if (delta == 0) return null
         val goal = habit.goalId?.let { goals.goal(it) }?.takeIf { it.archivedDay == null } ?: return null
         return goal.takeIf { addGoalAmount(it, delta) }
-    }
-
-    /** Dünü dahil, kontrol edilmemiş günlerde kaçırılanlara dondurma hakkı uygular. */
-    suspend fun reconcileStreaks(today: LocalDate = LocalDate.now()) {
-        val yesterday = today.minusDays(1)
-        for (h in habits.habits()) {
-            val from = LocalDate.ofEpochDay(maxOf(h.lastReconciledDay + 1, h.createdDay))
-            if (from.isAfter(yesterday)) continue
-            val logs = habits.logs(h.id).associate { it.day to it.kind }
-            Streaks.freezesToApply(h, logs, from, yesterday).forEach {
-                habits.insertLog(HabitLog(h.id, it, LogKind.FROZEN))
-            }
-            habits.setReconciled(h.id, yesterday.toEpochDay())
-        }
     }
 
     suspend fun habitsWithLogs(): List<Pair<Habit, Map<Long, LogKind>>> =

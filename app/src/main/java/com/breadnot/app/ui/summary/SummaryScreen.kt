@@ -49,6 +49,7 @@ import com.breadnot.app.domain.Fmt
 import com.breadnot.app.domain.GoalView
 import com.breadnot.app.domain.Goals
 import com.breadnot.app.domain.RoutineWeek
+import com.breadnot.app.domain.StreakInfo
 import com.breadnot.app.domain.Streaks
 import com.breadnot.app.domain.WeekReport
 import com.breadnot.app.domain.Weekly
@@ -65,27 +66,30 @@ import kotlinx.coroutines.flow.stateIn
 
 data class Stat(val emoji: String, val label: String, val now: Long, val prev: Long)
 
-/** Seviye rozeti: en uzun rutin serisi [goal] güne ulaşınca kazanılır. */
+/** Seviye rozeti: en iyi rutinin puanı [goal]'a ulaşınca kazanılır (bkz. [StreakInfo.points]). */
 data class Badge(val level: Int, @DrawableRes val icon: Int, val name: String, val desc: String, val progress: Int, val goal: Int) {
     val earned get() = progress >= goal
 }
 
-/** 15 seviye: görsel, ad, kısa söz ve gereken seri (gün). */
+/**
+ * 15 seviye: görsel, ad, kısa söz ve gereken puan. Haftada 4 gün 4 puan, her ekstra gün +1:
+ * Zirve (208) haftada tam 4 günle bir yıl, Öz (364) her gün yapılan bir yıl.
+ */
 private val LEVELS = listOf(
-    Triple(R.drawable.badge_01, "İlk İz", "İlk adımın izi") to 1,
-    Triple(R.drawable.badge_02, "Ritim", "Sürekliliğin başlangıcı") to 3,
-    Triple(R.drawable.badge_03, "Kalıp", "Alışkanlığın temeli") to 7,
-    Triple(R.drawable.badge_04, "Karat", "Değerin ve saflığın ölçüsü") to 14,
-    Triple(R.drawable.badge_05, "Monolit", "Sarsılmaz duruş") to 21,
-    Triple(R.drawable.badge_06, "Mutlak", "Tam odak ve denge") to 30,
-    Triple(R.drawable.badge_07, "Eksen", "Yörüngeni kendin çiz") to 45,
-    Triple(R.drawable.badge_08, "Matris", "Kusursuz sistem") to 60,
-    Triple(R.drawable.badge_09, "Prizma", "Zorluğu avantaja çevir") to 90,
-    Triple(R.drawable.badge_10, "Çelik", "Sınanmış ve sertleşmiş") to 120,
-    Triple(R.drawable.badge_11, "Zirve", "Yükseklik korkusunu aş") to 180,
-    Triple(R.drawable.badge_12, "Kronos", "Zamanın hakimi") to 240,
-    Triple(R.drawable.badge_13, "Kadran", "Yönü ve ritmi belirle") to 300,
-    Triple(R.drawable.badge_14, "Öz", "Sadece en saf irade") to 365,
+    Triple(R.drawable.badge_01, "İlk İz", "İlk adımın izi") to 4,
+    Triple(R.drawable.badge_02, "Ritim", "Sürekliliğin başlangıcı") to 8,
+    Triple(R.drawable.badge_03, "Kalıp", "Alışkanlığın temeli") to 16,
+    Triple(R.drawable.badge_04, "Karat", "Değerin ve saflığın ölçüsü") to 28,
+    Triple(R.drawable.badge_05, "Monolit", "Sarsılmaz duruş") to 40,
+    Triple(R.drawable.badge_06, "Mutlak", "Tam odak ve denge") to 56,
+    Triple(R.drawable.badge_07, "Eksen", "Yörüngeni kendin çiz") to 76,
+    Triple(R.drawable.badge_08, "Matris", "Kusursuz sistem") to 100,
+    Triple(R.drawable.badge_09, "Prizma", "Zorluğu avantaja çevir") to 130,
+    Triple(R.drawable.badge_10, "Çelik", "Sınanmış ve sertleşmiş") to 160,
+    Triple(R.drawable.badge_11, "Zirve", "Yükseklik korkusunu aş") to 208,
+    Triple(R.drawable.badge_12, "Kronos", "Zamanın hakimi") to 260,
+    Triple(R.drawable.badge_13, "Kadran", "Yönü ve ritmi belirle") to 312,
+    Triple(R.drawable.badge_14, "Öz", "Sadece en saf irade") to 364,
     Triple(R.drawable.badge_15, "Sonsuz", "Ebedi ve sarsılmaz zirve") to 500,
 )
 
@@ -164,12 +168,9 @@ class SummaryViewModel(repo: Repository) : ViewModel() {
         val byGroup = report.routines.groupBy { r -> groups.firstOrNull { it.id == r.habit.groupId } }
         val grouped = groups.mapNotNull { g -> byGroup[g]?.let { g to it } } + listOfNotNull(byGroup[null]?.let { null to it })
 
-        val bestEver = habits.maxOfOrNull { h ->
-            val i = Streaks.compute(h, logs[h.id].orEmpty(), today)
-            if (i.weekly) i.best * 7 else i.best
-        } ?: 0
-        val badges = LEVELS.mapIndexed { i, (info, days) ->
-            Badge(i + 1, info.first, info.second, info.third, bestEver, days)
+        val bestPoints = habits.maxOfOrNull { Streaks.compute(it, logs[it.id].orEmpty(), today).points } ?: 0
+        val badges = LEVELS.mapIndexed { i, (info, points) ->
+            Badge(i + 1, info.first, info.second, info.third, bestPoints, points)
         }
 
         val goals = if (off != 0) emptyList() else Goals.build(goalParts.goals, goalParts.entries, habits, logs, today)
@@ -230,8 +231,9 @@ fun SummaryScreen(onSettings: () -> Unit, onChain: () -> Unit) {
                 val best = s.badges.firstOrNull()?.progress ?: 0
                 val next = s.badges.firstOrNull { !it.earned }
                 Hint(
-                    "En uzun serin $best gün. " + (next?.let { "Sonraki: Seviye ${it.level} · ${it.name} (${it.goal} gün, ${it.goal - best} gün kaldı)." }
-                        ?: "Tüm seviyeleri tamamladın! ♾️")
+                    "En iyi rutinin $best puan. " + (next?.let { "Sonraki: Seviye ${it.level} · ${it.name} (${it.goal} puan, ${it.goal - best} puan kaldı)." }
+                        ?: "Tüm seviyeleri tamamladın! ♾️") +
+                        "\nSerini sürdüren haftalarda her gün 1 puan, ekstralar dahil. Seri bozulsa da puanın kalır."
                 )
             }
         }
@@ -445,7 +447,7 @@ private fun BadgeTile(b: Badge, modifier: Modifier) {
             style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1,
         )
         Text(
-            if (b.earned) "Kazanıldı" else "${b.progress.coerceAtMost(b.goal)}/${b.goal} gün",
+            if (b.earned) "Kazanıldı" else "${b.progress.coerceAtMost(b.goal)}/${b.goal} puan",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

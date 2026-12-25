@@ -26,5 +26,6 @@ _(henüz yok)_
 - v1.8.0: Göz yormayan 4 yeni renk paleti (Kum ve Adaçayı, Sis Mavisi, Gece Ormanı, Mürekkep ve Lavanta)
 - v1.8.1: "Saat kaçta yapacaksın?" ile tam saatinde işe özel hatırlatma bildirimi, 15 seviyelik yeni rozetler
 - v1.9.0: Özet'e yıllık rutin zinciri (Zincirim): haftada 4 gün yapınca halka kapanır
+- v1.9.1: Seri haftada 4 günle sürer, ekstra günler sayılır; rozetler puanla açılır; dondurma hakkı kaldırıldı
 
 Ayrıntılar için bkz. [CHANGELOG.md](CHANGELOG.md)

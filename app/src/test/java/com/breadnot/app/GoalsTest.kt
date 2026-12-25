@@ -37,7 +37,7 @@ class GoalsTest {
     }
 
     @Test fun amountAndLinkedRoutineCountAsProgress() {
-        val habit = Habit(id = 5, name = "20 dk İngilizce", frequency = Frequency.DAILY, createdDay = d - 30, lastReconciledDay = d - 1, goalId = 1)
+        val habit = Habit(id = 5, name = "20 dk İngilizce", frequency = Frequency.DAILY, createdDay = d - 30, goalId = 1)
         val logs = mapOf(5L to mapOf(d - 1 to LogKind.DONE, d to LogKind.DONE, d - 20 to LogKind.DONE))
         val v = Goals.build(
             listOf(goal(target = 300)),

@@ -36,7 +36,6 @@ class RemindersTest {
         val b = Reminders.message("Omega-3", null, 1, day + 1)
         assertNotEquals(a, b)
         assertTrue(Reminders.message("Kitap oku", null, 2, day, streak = 6).text.endsWith("6 günlük serin devam etsin. 🔥"))
-        assertTrue(Reminders.message("Koşu", null, 2, day, streak = 3, streakUnit = "hafta").text.contains("3 haftalık serin"))
     }
 
     @Test fun nextTriggerPicksSoonestLaterTime() {
@@ -56,7 +55,7 @@ class RemindersTest {
     }
 
     @Test fun habitPendingOnlyWhenScheduledAndNotDone() {
-        val h = Habit(id = 1, name = "Omega-3", reminderMinute = 540, createdDay = day - 10, lastReconciledDay = day - 1)
+        val h = Habit(id = 1, name = "Omega-3", reminderMinute = 540, createdDay = day - 10)
         assertTrue(Reminders.habitPending(h, emptyMap(), today))
         assertFalse(Reminders.habitPending(h, mapOf(day to LogKind.DONE), today))
         // Pazartesi değil sadece Salı planlı.

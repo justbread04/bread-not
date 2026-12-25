@@ -65,9 +65,6 @@ interface HabitDao {
     @Query("DELETE FROM habit_logs WHERE habitId = :habitId AND day = :day")
     suspend fun deleteLog(habitId: Long, day: Long)
 
-    @Query("UPDATE habits SET lastReconciledDay = :day WHERE id = :habitId")
-    suspend fun setReconciled(habitId: Long, day: Long)
-
     @Query("SELECT * FROM routine_groups ORDER BY id")
     fun observeGroups(): Flow<List<RoutineGroup>>
 
@@ -122,7 +119,7 @@ interface GoalDao {
 
 @Database(
     entities = [Habit::class, HabitLog::class, Todo::class, Goal::class, GoalEntry::class, RoutineGroup::class],
-    version = 11,
+    version = 12,
     exportSchema = true,
     // 2: takviyeler (habits'e yeni sütunlar + dose_logs). Mevcut veriler korunur.
     // 3: giderler kaldırıldı (tablolar silinir), yapılacaklar ve seri miktarı (ör. sayfa) eklendi.
@@ -143,6 +140,8 @@ interface GoalDao {
         AutoMigration(from = 9, to = 10),
         // 11: görevlere "saat kaçta" hatırlatması.
         AutoMigration(from = 10, to = 11),
+        // 12: seri haftada 4 güne göre sayılır; dondurma hakkı kaldırıldı.
+        AutoMigration(from = 11, to = 12, spec = DropFreezes::class),
     ],
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -153,6 +152,14 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "breadnot.db").build()
+    }
+}
+
+/** Dondurma hakkı kaldırıldı: donmuş gün kayıtları silinir, yapılan günler olduğu gibi kalır. */
+@DeleteColumn.Entries(DeleteColumn(tableName = "habits", columnName = "lastReconciledDay"))
+class DropFreezes : AutoMigrationSpec {
+    override fun onPostMigrate(db: SupportSQLiteDatabase) {
+        db.execSQL("DELETE FROM habit_logs WHERE kind = 'FROZEN'")
     }
 }
 

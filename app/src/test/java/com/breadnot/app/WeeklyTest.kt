@@ -19,7 +19,7 @@ class WeeklyTest {
     private val monday = LocalDate.of(2026, 12, 7)
     private val m = monday.toEpochDay()
     private fun habit(id: Long, f: Frequency = Frequency.DAILY, interval: Int = 1, times: Int = 3, minutes: Int = 0, created: Long = m - 30) =
-        Habit(id = id, name = "R$id", frequency = f, intervalDays = interval, timesPerWeek = times, minutes = minutes, createdDay = created, lastReconciledDay = created)
+        Habit(id = id, name = "R$id", frequency = f, intervalDays = interval, timesPerWeek = times, minutes = minutes, createdDay = created)
     private fun done(vararg days: Int) = days.associate { (m + it) to LogKind.DONE }
 
     @Test fun dailyMarksAndCounts() {

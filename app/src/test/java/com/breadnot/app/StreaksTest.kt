@@ -18,66 +18,104 @@ class StreaksTest {
 
     private fun habit(freq: Frequency = Frequency.DAILY, mask: Int = 0b1111111, times: Int = 3, created: LocalDate = monday.minusDays(30)) =
         Habit(id = 1, name = "t", frequency = freq, daysMask = mask, timesPerWeek = times,
-            createdDay = created.toEpochDay(), lastReconciledDay = created.toEpochDay() - 1)
+            createdDay = created.toEpochDay())
 
     private fun done(vararg days: LocalDate) = days.associate { it.toEpochDay() to LogKind.DONE }
 
-    @Test fun dailyCountsBackAndTodayPendingDoesNotBreak() {
-        val logs = done(monday.minusDays(1), monday.minusDays(2), monday.minusDays(3))
+    /** [week] hafta önceki (0 = bu hafta) pazartesiden başlayarak yapılan günler; 0 = Pazartesi. */
+    private fun week(week: Int, vararg days: Int) = done(*days.map { monday.minusWeeks(week.toLong()).plusDays(it.toLong()) }.toTypedArray())
+    private val sunday = monday.plusDays(6)
+
+    @Test fun fourDaysAWeekKeepsStreakAndCountsDays() {
+        // Hangi günler olduğu önemsiz; 6 gün yapılan haftanın ekstraları da seriye eklenir.
+        val logs = week(2, 0, 2, 4, 6) + week(1, 0, 1, 2, 3, 4, 5)
+        assertEquals(10, Streaks.compute(habit(), logs, monday).current)
+        // Bu hafta yapılan günler hemen eklenir.
+        assertEquals(11, Streaks.compute(habit(), logs + week(0, 0), monday).current)
+    }
+
+    @Test fun weekBelowFourResetsOnlyWhenOver() {
+        val logs = week(1, 0, 1, 2, 3) + week(0, 0, 1, 2)
+        assertEquals(7, Streaks.compute(habit(), logs, sunday).current)
+        assertEquals(0, Streaks.compute(habit(), logs, sunday.plusDays(1)).current)
+    }
+
+    @Test fun rareRoutinesNeedOnlyPlannedDays() {
+        val twice = habit(Frequency.WEEKLY, times = 2)
+        assertEquals(2, Streaks.compute(twice, week(1, 0, 2), monday).current)
+        assertEquals(0, Streaks.compute(twice, week(1, 0), monday).current)
+        // Sadece Pazartesi ve Çarşamba planlı.
+        val monWed = habit(Frequency.DAYS, mask = 0b101)
+        assertEquals(4, Streaks.compute(monWed, week(2, 0, 2) + week(1, 0, 2), monday).current)
+        // Haftada 6 kez planlı rutinde de 4 gün yeter.
+        assertEquals(4, Streaks.needed(habit(Frequency.WEEKLY, times = 6), monday))
+    }
+
+    @Test fun everyTwoDaysKeepsStreakThroughThreeDayWeeks() {
+        val start = monday.minusWeeks(4)
+        val h = everyN(2, start)
+        assertEquals(listOf(4, 3), listOf(Streaks.needed(h, start), Streaks.needed(h, start.plusWeeks(1))))
+        // 4 hafta hiç aksatılmadı: 4 + 3 + 4 + 3 gün.
+        val logs = done(*(0L until 28L step 2).map { start.plusDays(it) }.toTypedArray())
+        assertEquals(14, Streaks.compute(h, logs, monday).current)
+        // 3 planlı günden birini kaçırmak seriyi bozar.
+        assertEquals(0, Streaks.compute(h, logs - monday.minusWeeks(1).plusDays(1).toEpochDay(), monday).current)
+    }
+
+    @Test fun weekWithoutPlannedDayDoesNotBreak() {
+        // 10 günde bir: planlı günü olmayan hafta seriyi ne artırır ne bozar.
+        val start = monday.minusWeeks(3)
+        val h = everyN(10, start.plusDays(6))
+        val logs = done(start.plusDays(6), start.plusDays(16))
+        assertEquals(0, Streaks.needed(h, start.plusWeeks(1)))
+        assertEquals(2, Streaks.compute(h, logs, monday).current)
+    }
+
+    @Test fun rareRoutineLastChanceOnLastPlannedDay() {
+        val monWed = habit(Frequency.DAYS, mask = 0b101)
+        val before = week(1, 0, 2)
+        assertEquals(true, Streaks.compute(monWed, before + week(0, 0), monday.plusDays(2)).lastChance)
+        // Salı planlı değil: uyarı gelmez.
+        assertEquals(false, Streaks.compute(monWed, before + week(0, 0), monday.plusDays(1)).lastChance)
+    }
+
+    @Test fun extrasAndWeekProgress() {
+        val info = Streaks.compute(habit(), week(0, 0, 1, 2, 3, 4, 5), sunday)
+        assertEquals(6, info.doneThisWeek)
+        assertEquals(true, info.weekOk)
+        assertEquals(2, info.extra)
+        assertEquals(0, Streaks.compute(habit(), week(0, 0, 1), sunday).extra)
+    }
+
+    @Test fun pointsRewardExtrasAndSurviveBrokenStreak() {
+        // 4 gün = 4 puan, 7 gün = 7 puan, 3 günlük hafta = 0 puan ve seri bozulur.
+        val logs = week(3, 0, 1, 2, 3) + week(2, 0, 1, 2, 3, 4, 5, 6) + week(1, 0, 1, 2)
         val info = Streaks.compute(habit(), logs, monday)
-        assertEquals(3, info.current)
-        assertEquals(3, info.best)
+        assertEquals(11, info.points)
+        assertEquals(0, info.current)
+        // Bu haftanın puanı 4. günde gelir.
+        assertEquals(11, Streaks.compute(habit(), logs + week(0, 0, 1, 2), sunday).points)
+        assertEquals(15, Streaks.compute(habit(), logs + week(0, 0, 1, 2, 3), sunday).points)
     }
 
-    @Test fun missedDayBreaksStreak() {
-        val logs = done(monday, monday.minusDays(1), monday.minusDays(3), monday.minusDays(4))
-        val info = Streaks.compute(habit(), logs, monday)
-        assertEquals(2, info.current)
-        assertEquals(2, info.best)
+    @Test fun firstWeekNeedsOnlyRemainingDays() {
+        // Cumartesi eklenen rutin: ilk hafta 2 gün yeter.
+        val h = habit(created = monday.minusDays(2))
+        assertEquals(2, Streaks.compute(h, week(1, 5, 6), monday).current)
+        assertEquals(0, Streaks.compute(h, week(1, 5), monday).current)
+        // Perşembe eklenen rutinde 4 gün kalmıştır: hepsi gerekir.
+        assertEquals(4, Streaks.compute(habit(created = monday.plusDays(3)), emptyMap(), sunday).needed)
     }
 
-    @Test fun frozenDayKeepsStreakWithoutAdding() {
-        val logs = done(monday, monday.minusDays(1), monday.minusDays(3)) +
-            (monday.minusDays(2).toEpochDay() to LogKind.FROZEN)
-        assertEquals(3, Streaks.compute(habit(), logs, monday).current)
-        assertEquals(3, Streaks.compute(habit(), logs, monday).best)
-    }
-
-    @Test fun specificDaysIgnoreUnscheduledDays() {
-        // Sadece Pazartesi (bit0) ve Çarşamba (bit2)
-        val h = habit(Frequency.DAYS, mask = 0b101)
-        val logs = done(monday, monday.minusDays(5), monday.minusDays(7)) // Pzt, önceki Çar, önceki Pzt
-        assertEquals(3, Streaks.compute(h, logs, monday).current)
-    }
-
-    @Test fun weeklyCountsWeeks() {
-        val h = habit(Frequency.WEEKLY, times = 2)
-        val lastWeek = monday.minusWeeks(1)
-        val twoAgo = monday.minusWeeks(2)
-        val logs = done(lastWeek, lastWeek.plusDays(2), twoAgo, twoAgo.plusDays(4), monday)
-        val info = Streaks.compute(h, logs, monday)
-        assertEquals(2, info.current) // bu hafta henüz 1/2, bozmuyor
-        assertEquals(1, info.doneThisWeek)
-    }
-
-    @Test fun freezeAppliedOnlyWhenStreakExistsAndHasRights() {
-        val h = habit()
-        val logs = done(monday.minusDays(3), monday.minusDays(4))
-        // Dün ve önceki gün kaçırıldı: ikisi için de hak var (ayda 2)
-        val freezes = Streaks.freezesToApply(h, logs, monday.minusDays(2), monday.minusDays(1))
-        assertEquals(listOf(monday.minusDays(2).toEpochDay(), monday.minusDays(1).toEpochDay()), freezes)
-
-        // Seri yoksa dondurma harcanmaz
-        val none = Streaks.freezesToApply(h, emptyMap(), monday.minusDays(2), monday.minusDays(1))
-        assertEquals(emptyList<Long>(), none)
-    }
-
-    @Test fun freezeLimitPerMonth() {
-        val h = habit()
-        val d = LocalDate.of(2026, 11, 20)
-        val logs = done(d.minusDays(1), d.minusDays(2))
-        val freezes = Streaks.freezesToApply(h, logs, d, d.plusDays(2))
-        assertEquals(2, freezes.size) // üçüncü gün hak kalmadı
+    @Test fun lastChanceOnlyWhenTodayDecides() {
+        val before = week(1, 0, 1, 2, 3)
+        fun risk(day: Int, vararg d: Int) = Streaks.compute(habit(), before + week(0, *d), monday.plusDays(day.toLong())).lastChance
+        assertEquals(false, risk(2))        // Çarşamba 0/4: 5 gün var
+        assertEquals(true, risk(3))         // Perşembe 0/4: 4 gün var, hepsi gerekli
+        assertEquals(false, risk(3, 0))     // Perşembe 1/4: bir gün boşluk var
+        assertEquals(true, risk(6, 0, 1, 2)) // Pazar 3/4
+        assertEquals(false, risk(6, 0, 1, 2, 3)) // hafta tamam
+        assertEquals(false, risk(6, 0))     // artık yetişmez
     }
 
     @Test fun decimalFormat() {
@@ -89,7 +127,7 @@ class StreaksTest {
 
     private fun everyN(n: Int, created: LocalDate) = Habit(
         id = 2, name = "Omega-3", frequency = Frequency.INTERVAL, intervalDays = n,
-        createdDay = created.toEpochDay(), lastReconciledDay = created.toEpochDay() - 1,
+        createdDay = created.toEpochDay(),
     )
 
     @Test fun everyThreeDaysSchedule() {
@@ -97,23 +135,6 @@ class StreaksTest {
         assertEquals(true, Streaks.isScheduled(h, monday))
         assertEquals(false, Streaks.isScheduled(h, monday.plusDays(1)))
         assertEquals(true, Streaks.isScheduled(h, monday.plusDays(6)))
-    }
-
-    @Test fun everyThreeDaysOffDaysDoNotBreakStreak() {
-        val h = everyN(3, monday.minusDays(9))
-        // Planlı günler: -9, -6, -3, 0. Bugün henüz alınmadı.
-        val logs = done(monday.minusDays(9), monday.minusDays(6), monday.minusDays(3))
-        val info = Streaks.compute(h, logs, monday)
-        assertEquals(3, info.current)
-        assertEquals(true, info.scheduledToday)
-    }
-
-    @Test fun everyThreeDaysMissedDueDayBreaks() {
-        val h = everyN(3, monday.minusDays(9))
-        val logs = done(monday.minusDays(9), monday.minusDays(3))
-        assertEquals(1, Streaks.compute(h, logs, monday).current)
-        val freezes = Streaks.freezesToApply(h, done(monday.minusDays(9)), monday.minusDays(8), monday.minusDays(1))
-        assertEquals(listOf(monday.minusDays(6).toEpochDay(), monday.minusDays(3).toEpochDay()), freezes)
     }
 
     // ---- Miktar ortalamaları (ör. okunan sayfa) ----

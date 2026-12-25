@@ -1,5 +1,13 @@
 # Değişiklikler
 
+## v1.9.1 (2026-12-25)
+- **🔥 Yeni seri kuralı:** Rutini haftada (Pazartesi–Pazar) en az 4 gün yapmak seriyi sürdürür; hangi günler olduğu önemli değildir. Seri yapılan günleri sayar, 4'ten sonraki ekstra günler de eklenir. Hafta gereken günün altında biterse seri sıfırlanır.
+- Haftada 4 günden az planlı rutinlerde (ör. 2 günde bir ya da haftada 2 kez) planlı günlerin hepsini yapmak yeter. Rutinin eklendiği haftada sadece kalan günler sayılır. Zincirim'deki halkalar da aynı kuralla kapanır.
+- Bugün'de serinin altında haftanın durumu görünür: "hafta 2/4", "✓ hafta tamam", "✓ +1 ekstra".
+- **🏅 Rozetler puanla açılır:** seriyi sürdüren haftalarda yapılan her gün 1 puan, ekstralar dahil; en iyi rutinin puanı sayılır ve seri bozulsa da silinmez. Seviyeler: 4, 8, 16, 28, 40, 56, 76, 100, 130, 160, 208, 260, 312, 364, 500 puan.
+- Akşamki "Serin bozulmak üzere" uyarısı artık sadece bugün yapılmazsa hafta tutmayacaksa gelir.
+- Dondurma hakkı kaldırıldı. Veritabanı v12: donmuş gün kayıtları silinir, yapılan günler korunur.
+
 ## v1.9.0 (2026-12-25)
 - **⛓️ Zincirim:** Özet'e yıllık zincir eklendi. Her halka bir hafta; rutin haftada 4 gün yapılınca halka kapanıp boyanır, 5-7. günler halkanın dışına çizgi ekler. Yarım kalan hafta yarım kalır.
 - Özet'teki kart zinciri sonsuzluk işareti olarak gösterir; dokununca tarihli ve aylı kum saati ekranı açılır. Rutin ve yıl oradan seçilir, seçilen rutin hatırlanır.

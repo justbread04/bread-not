@@ -163,7 +163,7 @@ private fun Counts(s: ChainState) {
 @Composable
 private fun Legend(s: ChainState) {
     val monday = s.currentWeek
-    val goal = Chain.goal(s.habit, monday)
+    val goal = Streaks.needed(s.habit, monday).coerceAtLeast(1)
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             val samples = (1..goal).map { "$it gün" to it } + ("${goal + 1}+ gün" to goal + 3)

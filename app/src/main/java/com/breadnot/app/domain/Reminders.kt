@@ -116,14 +116,13 @@ object Reminders {
      * [name] için mesaj. [seed] (iş kimliği) ve [day] her gün farklı cümle seçer.
      * [streak] > 0 ise rutinin serisi hatırlatılır.
      */
-    fun message(name: String, emoji: String?, seed: Long, day: Long, streak: Int = 0, streakUnit: String = "gün"): ReminderText {
+    fun message(name: String, emoji: String?, seed: Long, day: Long, streak: Int = 0): ReminderText {
         val kind = kindOf(name)
         val icon = kind?.emoji ?: emoji?.takeIf { it.isNotBlank() && it != "🔥" } ?: "⏰"
         val lines = kind?.lines ?: general
         val i = Math.floorMod(seed * 7 + day, lines.size.toLong()).toInt()
         val t = Math.floorMod(seed + day, titles.size.toLong()).toInt()
-        val suffix = if (streakUnit == "hafta") "haftalık" else "günlük"
-        val streakLine = if (streak > 0) " $streak $suffix serin devam etsin. 🔥" else ""
+        val streakLine = if (streak > 0) " $streak günlük serin devam etsin. 🔥" else ""
         return ReminderText("$icon ${titles[t].format(name.trim())}", lines[i] + streakLine)
     }
 
