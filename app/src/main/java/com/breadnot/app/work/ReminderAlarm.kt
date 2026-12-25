@@ -14,15 +14,8 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlinx.coroutines.launch
 
-/**
- * "Saat kaçta yapacaksın?" hatırlatmaları. Tek bir tam saatli alarm, sıradaki
- * hatırlatma saatine kurulur; çalınca o an zamanı gelmiş ve yapılmamış işler
- * bildirilir, alarm bir sonrakine kurulur. CheckWorker da 15 dakikada bir aynı
- * kontrolü yapar (alarm kaçarsa yedek).
- */
 object ReminderAlarm {
 
-    /** Zamanı gelmiş, bugün henüz yapılmamış ve bugün bildirilmemiş işler için birer bildirim. */
     suspend fun notifyDue(context: Context, repo: Repository, now: LocalDateTime = LocalDateTime.now()) {
         val today = now.toLocalDate()
         val day = today.toEpochDay()
@@ -46,7 +39,6 @@ object ReminderAlarm {
         }
     }
 
-    /** Alarmı sıradaki hatırlatma saatine kurar (hatırlatma yoksa iptal eder). */
     suspend fun reschedule(context: Context, repo: Repository) {
         val minutes = repo.habitsWithLogs().mapNotNull { it.first.reminderMinute } +
             repo.openTodos().mapNotNull { it.reminderMinute }
@@ -68,13 +60,11 @@ object ReminderAlarm {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms()) {
             am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
         } else {
-            // Tam saat izni yoksa Android birkaç dakika kaydırabilir.
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
         }
     }
 }
 
-/** Alarm çalınca, telefon açılınca ya da saat değişince: bildir ve sonraki alarmı kur. */
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as BreadNotApp

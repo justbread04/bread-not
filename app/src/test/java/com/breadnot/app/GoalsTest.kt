@@ -4,14 +4,13 @@ import com.breadnot.app.data.Frequency
 import com.breadnot.app.data.Goal
 import com.breadnot.app.data.GoalEntry
 import com.breadnot.app.data.Habit
-import com.breadnot.app.data.LogKind
 import com.breadnot.app.domain.Goals
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDate
 
 class GoalsTest {
     private val today = LocalDate.of(2026, 12, 3)
@@ -38,7 +37,7 @@ class GoalsTest {
 
     @Test fun amountAndLinkedRoutineCountAsProgress() {
         val habit = Habit(id = 5, name = "20 dk İngilizce", frequency = Frequency.DAILY, createdDay = d - 30, goalId = 1)
-        val logs = mapOf(5L to mapOf(d - 1 to LogKind.DONE, d to LogKind.DONE, d - 20 to LogKind.DONE))
+        val logs = mapOf(5L to setOf(d - 1, d, d - 20))
         val v = Goals.build(
             listOf(goal(target = 300)),
             listOf(GoalEntry(1, d - 2, 40), GoalEntry(1, d - 10, 80)),

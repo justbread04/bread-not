@@ -24,6 +24,10 @@ Fikir basit: uygulamayı açtığında **Bugün** ekranı sana ne yapman gerekti
 - **⏱ Ortalama süre**: rutinlere dakika girilebilir, Bugün'de "Her gün · ⏱ 15 dk" diye görünür.
 - **🗂 Rutin grupları**: benzer rutinleri kendi emojin ve başlığınla bir araya topla (ör. 💊 Takviyeler). Her grup Bugün'de ayrı kartta görünür; başlığa dokununca adı, emojisi değişir ya da grup silinir.
 - **🔥 Seri sayacı**: rutini haftada en az 4 gün yaptıkça seri sürer ve yaptığın her gün eklenir. 4'ten fazlası ekstra sayılır ("✓ +1 ekstra"). Haftada 4 günden az planlı rutinlerde planlı günlerin hepsi yeter. Tutmayan haftada seri sıfırlanır.
+- **📅 Geçmiş gün**: rutini düzenlerken son 7 günden unuttuğunu işaretle.
+- **⏸️ Ara ver**: tatil ya da hastalıkta rutini 3 gün, 1–2 hafta ya da sen açana kadar durdur; serisi donar.
+- **Yarına at**: geciken görevi tek dokunuşla ertele (geri alınabilir).
+- **↕ Sırala**: rutinleri istediğin sıraya diz.
 - Bir öğeye dokununca düzenleme ekranı açılır. Silme de oradadır.
 
 ### 🎯 Hedefler
@@ -95,7 +99,7 @@ app/src/main/java/com/breadnot/app/
 │   ├── settings/ Ayarlar ve palet seçici
 │   └── theme/    Paletten Material 3 teması
 └── work/      ReminderAlarm (tam saatli hatırlatmalar), CheckWorker (yedek kontrol, seri uyarısı, pazar özeti), Notifier
-app/schemas/   Room şema geçmişi (v1 → v12)
+app/schemas/   Room şema geçmişi (v1 → v13)
 ```
 
 ## Derleme ve çalıştırma

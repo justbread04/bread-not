@@ -35,7 +35,6 @@ import com.breadnot.app.ui.repository
 
 private const val GITHUB_URL = "https://github.com/justbread04/bread-not"
 
-/** Ayarlar: Görünüm (tema, renkler), Stil (yazı boyutu), Hakkında. */
 @Composable
 fun SettingsScreen(onBack: () -> Unit) {
     val prefs = repository().prefs
@@ -89,7 +88,6 @@ fun SettingsScreen(onBack: () -> Unit) {
     }
 }
 
-/** Başlıklı ayar grubu (not uygulamalarındaki gibi). */
 @Composable
 private fun Group(title: String, content: @Composable ColumnScope.() -> Unit) = Column {
     Text(
@@ -101,7 +99,6 @@ private fun Group(title: String, content: @Composable ColumnScope.() -> Unit) = 
     SectionCard(content = content)
 }
 
-/** Seçeneklerden birini seçtiren bölmeli düğme (Sistem | Açık | Koyu gibi). */
 @Composable
 private fun <T> Choice(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit) {
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 8.dp)) {

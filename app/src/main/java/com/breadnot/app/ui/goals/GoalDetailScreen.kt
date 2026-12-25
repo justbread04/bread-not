@@ -29,6 +29,7 @@ import com.breadnot.app.data.Goal
 import com.breadnot.app.domain.AppColors
 import com.breadnot.app.domain.Fmt
 import com.breadnot.app.domain.Goals
+import com.breadnot.app.domain.Pauses
 import com.breadnot.app.ui.Hint
 import com.breadnot.app.ui.SectionCard
 import com.breadnot.app.ui.appViewModel
@@ -44,7 +45,6 @@ fun GoalDetailScreen(goalId: Long, onBack: () -> Unit, onEdit: (Goal) -> Unit) {
     val ask by vm.askComplete.collectAsStateWithLifecycle()
     val v = s.goals.firstOrNull { it.goal.id == goalId }
     if (v == null) {
-        // Hedef silindiyse listeye dön.
         if (s.loaded) LaunchedEffect(Unit) { onBack() }
         return
     }
@@ -72,7 +72,6 @@ fun GoalDetailScreen(goalId: Long, onBack: () -> Unit, onEdit: (Goal) -> Unit) {
             if (sub != null) Text(sub, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
-        // ---- Sayı ----
         if (g.target > 0) {
             item {
                 SectionCard(accent = AppColors.goalColor) {
@@ -92,7 +91,6 @@ fun GoalDetailScreen(goalId: Long, onBack: () -> Unit, onEdit: (Goal) -> Unit) {
             }
         }
 
-        // ---- Bağlı rutinler ----
         if (v.routines.isNotEmpty()) {
             item {
                 SectionCard(accent = AppColors.habitColor) {
@@ -102,7 +100,7 @@ fun GoalDetailScreen(goalId: Long, onBack: () -> Unit, onEdit: (Goal) -> Unit) {
                             Column(Modifier.weight(1f)) {
                                 Text(h.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                                 Text(
-                                    h.frequencyText() + if (info.doneToday) " · bugün yapıldı ✓" else "",
+                                    h.frequencyText() + if (info.doneToday) " · bugün yapıldı ✓" else if (Pauses.active(h, today) != null) " · ⏸️ arada" else "",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -110,9 +108,7 @@ fun GoalDetailScreen(goalId: Long, onBack: () -> Unit, onEdit: (Goal) -> Unit) {
                             StreakFlame(info)
                         }
                     }
-                    Hint(
-                        "Rutini her gün Bugün ekranından işaretlersin.",
-                    )
+                    Hint("Rutini her gün Bugün ekranından işaretlersin.")
                 }
             }
         }
@@ -127,19 +123,9 @@ fun GoalDetailScreen(goalId: Long, onBack: () -> Unit, onEdit: (Goal) -> Unit) {
             }
         }
 
-        // Hedef bittiğinde (sayısı olmasa da) elle arşive kaldırılır.
-        if (!v.archived) {
-            item {
-                OutlinedButton(onClick = { vm.setArchived(g, true) }, modifier = Modifier.fillMaxWidth()) {
-                    Text("🎉 Tamamladım, arşive kaldır")
-                }
-            }
-        }
-        if (v.archived) {
-            item {
-                OutlinedButton(onClick = { vm.setArchived(g, false) }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Arşivden çıkar")
-                }
+        item {
+            OutlinedButton(onClick = { vm.setArchived(g, !v.archived) }, modifier = Modifier.fillMaxWidth()) {
+                Text(if (v.archived) "Arşivden çıkar" else "🎉 Tamamladım, arşive kaldır")
             }
         }
     }

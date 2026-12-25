@@ -50,7 +50,6 @@ data class ChainState(
     val habit: Habit,
     val year: Int,
     val rings: List<Ring>,
-    /** Bu haftanın pazartesisi. */
     val currentWeek: LocalDate,
     val canGoBack: Boolean,
     val canGoNext: Boolean,
@@ -59,18 +58,16 @@ data class ChainState(
     val thisWeek: Ring? get() = rings.firstOrNull { it.monday == currentWeek }
 }
 
-/** Özet'teki kart ve Zincirim ekranı aynı seçimi (Prefs'teki rutini) gösterir. */
 class ChainViewModel(private val repo: Repository) : ViewModel() {
     private val yearOffset = MutableStateFlow(0)
 
-    /** Hiç rutin yoksa null. */
     val state = combine(
         repo.observeHabits(), repo.observeLogs(), repo.prefs.chainHabit, yearOffset, currentDay(),
     ) { habits, logs, chosen, offset, today ->
         val habit = habits.firstOrNull { it.id == chosen } ?: habits.firstOrNull() ?: return@combine null
         val days = logs[habit.id].orEmpty()
         val thisYear = Chain.yearOf(today)
-        val firstYear = Chain.yearOf(LocalDate.ofEpochDay(minOf(habit.createdDay, days.keys.minOrNull() ?: habit.createdDay)))
+        val firstYear = Chain.yearOf(Streaks.startDay(habit, days))
         val year = (thisYear + offset).coerceIn(minOf(firstYear, thisYear), thisYear)
         ChainState(
             habits = habits,
@@ -93,7 +90,6 @@ class ChainViewModel(private val repo: Repository) : ViewModel() {
     }
 }
 
-/** Özet'teki küçük kart; dokununca Zincirim ekranı açılır. */
 @Composable
 fun ChainCard(s: ChainState, onOpen: () -> Unit) {
     SectionCard(Modifier.clip(MaterialTheme.shapes.medium).clickable(onClick = onOpen), accent = AppColors.goalColor) {
@@ -110,7 +106,6 @@ fun ChainCard(s: ChainState, onOpen: () -> Unit) {
     }
 }
 
-/** Yılın zinciri tarihleriyle; rutin ve yıl buradan seçilir. */
 @Composable
 fun ChainScreen(onBack: () -> Unit) {
     val vm = appViewModel { ChainViewModel(it) }
@@ -159,7 +154,6 @@ private fun Counts(s: ChainState) {
     }
 }
 
-/** Halkanın nasıl dolduğu; seyrek rutinlerde gereken gün sayısına göre kısalır. */
 @Composable
 private fun Legend(s: ChainState) {
     val monday = s.currentWeek

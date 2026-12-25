@@ -48,8 +48,6 @@ import com.breadnot.app.domain.AppColors
 import com.breadnot.app.domain.Fmt
 import com.breadnot.app.domain.StreakInfo
 
-/** Rutinlerin Bugün ekranındaki parçaları: işaret düğmesi, seri alevi, miktar girişi. */
-
 fun Habit.frequencyText(): String = when (frequency) {
     Frequency.DAILY -> "Her gün"
     Frequency.WEEKLY -> "Haftada $timesPerWeek kez"
@@ -57,7 +55,6 @@ fun Habit.frequencyText(): String = when (frequency) {
     Frequency.INTERVAL -> if (intervalDays <= 1) "Her gün" else "$intervalDays günde bir"
 }
 
-/** Büyük, dokunması keyifli işaret düğmesi. */
 @Composable
 private fun CheckButton(done: Boolean, onClick: () -> Unit) {
     val haptics = LocalHapticFeedback.current
@@ -80,10 +77,6 @@ private fun CheckButton(done: Boolean, onClick: () -> Unit) {
     }
 }
 
-/**
- * Rutin işaret düğmesi. Miktar takibi olan rutinlerde (ör. kitap -> sayfa)
- * işaretlerken önce "kaç sayfa?" diye sorar.
- */
 @Composable
 fun HabitCheck(habit: Habit, done: Boolean, amount: Int, onToggle: () -> Unit, onAmount: (Int) -> Unit) {
     var ask by remember { mutableStateOf(false) }
@@ -91,7 +84,6 @@ fun HabitCheck(habit: Habit, done: Boolean, amount: Int, onToggle: () -> Unit, o
     if (ask) HabitAmountDialog(habit, amount, onSave = { ask = false; onAmount(it) }, onDismiss = { ask = false })
 }
 
-/** Rutinin altında: "📏 Bugün 25 sayfa · değiştir" ya da "📏 Bugün kaç sayfa? Gir". */
 @Composable
 fun AmountLine(habit: Habit, amount: Int, onAmount: (Int) -> Unit) {
     if (habit.unit.isBlank()) return
@@ -106,7 +98,6 @@ fun AmountLine(habit: Habit, amount: Int, onAmount: (Int) -> Unit) {
     if (ask) HabitAmountDialog(habit, amount, onSave = { ask = false; onAmount(it) }, onDismiss = { ask = false })
 }
 
-/** 🔥 seri (gün) ve altında bu haftanın durumu. */
 @Composable
 fun StreakFlame(info: StreakInfo) {
     Column(horizontalAlignment = Alignment.End) {
@@ -121,7 +112,6 @@ fun StreakFlame(info: StreakInfo) {
             )
         }
         Text("gün", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        // Haftanın gereken günleri dolana kadar sayaç, dolunca ✓ ve ekstra günler.
         Text(
             if (!info.weekOk) "hafta ${info.doneThisWeek}/${info.needed}"
             else if (info.extra > 0) "✓ +${info.extra} ekstra" else "✓ hafta tamam",
@@ -136,7 +126,6 @@ fun StreakFlame(info: StreakInfo) {
 private fun HabitAmountDialog(habit: Habit, initial: Int, onSave: (Int) -> Unit, onDismiss: () -> Unit) =
     AmountDialog(habit.name, "Bugün kaç ${habit.unit}?", habit.unit, initial, onSave, onDismiss)
 
-/** "Bugün kaç sayfa?" penceresi (rutinler ve toplam hedefli görevler için). */
 @Composable
 fun AmountDialog(title: String, question: String, unit: String, initial: Int, onSave: (Int) -> Unit, onDismiss: () -> Unit) {
     var text by remember { mutableStateOf(if (initial > 0) initial.toString() else "") }

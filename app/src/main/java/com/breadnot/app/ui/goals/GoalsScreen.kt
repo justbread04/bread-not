@@ -6,13 +6,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -56,13 +56,11 @@ data class GoalsState(
     val loaded: Boolean = false,
 )
 
-/** Hedefler sekmesi ve hedef detayı için ortak ViewModel. */
 class GoalsViewModel(private val repo: Repository) : ViewModel() {
     val state = combine(repo.observeGoalParts(), repo.observeHabits(), repo.observeLogs(), currentDay()) { p, habits, logs, today ->
         GoalsState(Goals.build(p.goals, p.entries, habits, logs, today), today, loaded = true)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GoalsState())
 
-    /** Dolunca "🎉 Hedefi tamamladın mı?" sorulur. */
     val askComplete = MutableStateFlow<Goal?>(null)
 
     fun addAmount(goal: Goal, n: Int) = viewModelScope.launch {
@@ -112,7 +110,6 @@ fun GoalsScreen(onOpen: (Long) -> Unit, onSettings: () -> Unit) {
     }
 }
 
-/** Sade hedef kartı: sadece doldurulan alanlar görünür. */
 @Composable
 fun GoalCard(v: GoalView, today: LocalDate, onClick: () -> Unit) {
     SectionCard(Modifier.clickable(onClick = onClick), accent = if (v.archived) null else AppColors.goalColor) {
@@ -124,7 +121,6 @@ fun GoalCard(v: GoalView, today: LocalDate, onClick: () -> Unit) {
     }
 }
 
-/** Sayılı hedefte tamamlanma çubuğu ve "%40 tamamlandı"; sağda isteğe bağlı ek yazı. */
 @Composable
 fun GoalProgress(v: GoalView, barHeight: Dp, trailing: String? = null) {
     val pct = v.percent ?: return

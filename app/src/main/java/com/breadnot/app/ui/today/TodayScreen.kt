@@ -21,9 +21,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,24 +44,26 @@ import androidx.lifecycle.viewModelScope
 import com.breadnot.app.data.Frequency
 import com.breadnot.app.data.Goal
 import com.breadnot.app.data.Habit
-import com.breadnot.app.data.RoutineGroup
-import com.breadnot.app.data.LogKind
 import com.breadnot.app.data.Repository
+import com.breadnot.app.data.RoutineGroup
 import com.breadnot.app.data.Todo
 import com.breadnot.app.domain.AppColors
 import com.breadnot.app.domain.Fmt
+import com.breadnot.app.domain.Pauses
 import com.breadnot.app.domain.Reminders
 import com.breadnot.app.domain.StreakInfo
 import com.breadnot.app.domain.Streaks
 import com.breadnot.app.domain.TodoBucket
 import com.breadnot.app.domain.Todos
+import com.breadnot.app.domain.byGroup
+import com.breadnot.app.domain.of
 import com.breadnot.app.ui.EmptyHint
+import com.breadnot.app.ui.Hint
 import com.breadnot.app.ui.ScreenTitle
 import com.breadnot.app.ui.SectionCard
 import com.breadnot.app.ui.appViewModel
 import com.breadnot.app.ui.currentDay
 import com.breadnot.app.ui.goals.CompleteGoalDialog
-import androidx.compose.runtime.produceState
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.delay
@@ -74,21 +78,21 @@ data class Routine(val habit: Habit, val info: StreakInfo, val amount: Int)
 private data class Inputs(
     val todos: List<Todo>,
     val habits: List<Habit>,
-    val logs: Map<Long, Map<Long, LogKind>>,
+    val logs: Map<Long, Set<Long>>,
     val amounts: Map<Long, Map<Long, Int>>,
     val groups: List<RoutineGroup>,
 )
 
 data class TodayState(
-    /** Gecikenler en üstte, sonra bugünküler, en altta bugün bitenler. */
     val tasks: List<Todo> = emptyList(),
     val routines: List<Routine> = emptyList(),
-    /** Bugünkü rutinler gruplarına göre; grupsuzlar (null) en sonda. */
     val routineGroups: List<Pair<RoutineGroup?, List<Routine>>> = emptyList(),
-    /** Başlangıç günü gelmemiş tek seferlik görevler (rutinler burada görünmez). */
     val upcoming: List<Todo> = emptyList(),
+    val paused: List<Routine> = emptyList(),
+    val habits: List<Habit> = emptyList(),
     val today: LocalDate = LocalDate.now(),
     val loaded: Boolean = false,
+    val groups: List<RoutineGroup> = emptyList(),
 )
 
 class TodayViewModel(private val repo: Repository) : ViewModel() {
@@ -104,37 +108,41 @@ class TodayViewModel(private val repo: Repository) : ViewModel() {
     val state = combine(data, currentDay()) { (todos, habits, logs, amounts, groups), today ->
         val key = today.toEpochDay()
         val byBucket = todos.groupBy { Todos.bucket(it, today) }
-        val routines = habits.map { h ->
+        val (paused, active) = habits.map { h ->
             Routine(h, Streaks.compute(h, logs[h.id].orEmpty(), today), amounts[h.id]?.get(key) ?: 0)
-        }.filter { it.info.scheduledToday || it.info.doneToday }
-        // Silinmiş bir gruba işaret eden rutin de grupsuz sayılır.
-        val byGroup = routines.groupBy { r -> groups.firstOrNull { it.id == r.habit.groupId } }
+        }.partition { Pauses.active(it.habit, today) != null }
+        val routines = active.filter { it.info.scheduledToday || it.info.doneToday }
         TodayState(
             tasks = byBucket[TodoBucket.OVERDUE].orEmpty().sortedBy { it.dueDay } +
                 byBucket[TodoBucket.TODAY].orEmpty().sortedWith(compareBy(nullsLast()) { it.dueDay }) +
                 byBucket[TodoBucket.DONE_TODAY].orEmpty(),
             routines = routines,
-            routineGroups = groups.mapNotNull { g -> byGroup[g]?.let { g to it } } +
-                listOfNotNull(byGroup[null]?.let { null to it }),
+            routineGroups = routines.byGroup(groups) { it.habit },
             upcoming = byBucket[TodoBucket.UPCOMING].orEmpty().sortedBy { it.startDay },
+            paused = paused,
+            habits = habits,
             today = today,
             loaded = true,
+            groups = groups,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TodayState())
 
-    /** Bağlı rutinin miktarı hedefi tamamladıysa "🎉 Hedefi tamamladın mı?" sorulur. */
     val askComplete = MutableStateFlow<Goal?>(null)
 
     fun archive(goal: Goal) = viewModelScope.launch { repo.setArchived(goal, true) }
 
     fun toggle(t: Todo) = viewModelScope.launch { repo.toggleTodo(t) }
     fun addProgress(t: Todo, n: Int) = viewModelScope.launch { repo.addProgress(t, n) }
+    fun postpone(t: Todo) = viewModelScope.launch { repo.saveTodo(Todos.postponed(t, LocalDate.now())) }
+    fun restore(t: Todo) = viewModelScope.launch { repo.saveTodo(t) }
+    fun resume(h: Habit) = viewModelScope.launch { repo.saveHabit(Pauses.resume(h, LocalDate.now())) }
+    fun reorder(ids: List<Long>) = viewModelScope.launch { repo.reorderHabits(ids) }
     fun toggle(h: Habit) = viewModelScope.launch { repo.toggleToday(h) }
     fun saveGroup(g: RoutineGroup) = viewModelScope.launch { repo.saveGroup(g) }
     fun deleteGroup(g: RoutineGroup) = viewModelScope.launch { repo.deleteGroup(g) }
 
     fun setAmount(h: Habit, n: Int) = viewModelScope.launch {
-        repo.setTodayAmount(h, n)?.let { askComplete.value = it }
+        repo.markDay(h, n)?.let { askComplete.value = it }
     }
 }
 
@@ -146,11 +154,12 @@ private fun greeting(): String = when (LocalTime.now().hour) {
 }
 
 @Composable
-fun TodayScreen(onEdit: (AddTarget) -> Unit, onSettings: () -> Unit) {
+fun TodayScreen(onEdit: (AddTarget) -> Unit, onSettings: () -> Unit, onUndoable: (message: String, undo: () -> Unit) -> Unit) {
     val vm = appViewModel { TodayViewModel(it) }
     val s by vm.state.collectAsStateWithLifecycle()
     val ask by vm.askComplete.collectAsStateWithLifecycle()
     var editGroup by remember { mutableStateOf<RoutineGroup?>(null) }
+    var sorting by remember { mutableStateOf<List<Habit>?>(null) }
     val today = s.today
     val total = s.tasks.size + s.routines.size
     val done = s.tasks.count { Todos.doneForToday(it, today) } + s.routines.count { it.info.doneToday }
@@ -171,7 +180,7 @@ fun TodayScreen(onEdit: (AddTarget) -> Unit, onSettings: () -> Unit) {
             }
         }
 
-        if (s.loaded && total == 0 && s.upcoming.isEmpty()) {
+        if (s.loaded && total == 0 && s.upcoming.isEmpty() && s.paused.isEmpty()) {
             item {
                 EmptyHint(
                     "🍞", "Bugün boş",
@@ -180,22 +189,20 @@ fun TodayScreen(onEdit: (AddTarget) -> Unit, onSettings: () -> Unit) {
             }
         }
 
-        // ---- Görevler ----
         if (s.tasks.isNotEmpty()) {
             item {
                 SectionCard(accent = AppColors.todoColor) {
                     val left = s.tasks.count { !Todos.doneForToday(it, today) }
                     Header("📌 Yapılacaklar", if (left == 0) "🎉 hepsi bitti" else "$left kaldı")
                     Spacer(Modifier.height(4.dp))
-                    // Sıra: bitmemiş görevler, en altta bugün bitenler.
                     s.tasks.sortedBy { Todos.doneForToday(it, today) }.forEach { t ->
-                        TaskRow(t, today, onToggle = { vm.toggle(t) }, onProgress = { vm.addProgress(t, it) }, onEdit = { onEdit(AddTarget.EditTodo(t)) })
+                        TaskRow(t, today, onToggle = { vm.toggle(t) }, onProgress = { vm.addProgress(t, it) }, onEdit = { onEdit(AddTarget.EditTodo(t)) },
+                            onPostpone = { vm.postpone(t); onUndoable("“${t.text}” yarına atıldı") { vm.restore(t) } })
                     }
                 }
             }
         }
 
-        // ---- Rutinler: her grup kendi kartında, grupsuzlar "🔁 Rutinler"de ----
         s.routineGroups.forEach { (group, routines) ->
             item(key = "group-${group?.id}") {
                 SectionCard(accent = AppColors.habitColor) {
@@ -204,6 +211,8 @@ fun TodayScreen(onEdit: (AddTarget) -> Unit, onSettings: () -> Unit) {
                         group?.title ?: "🔁 Rutinler",
                         if (left == 0) "🎉 tamam" else "$left kaldı",
                         onClick = group?.let { { editGroup = it } },
+                        // O gün planlı olmayan ve arada olan rutinler de sıralanabilsin.
+                        onSort = s.habits.filter { h -> s.groups.of(h) == group }.takeIf { it.size > 1 }?.let { { sorting = it } },
                     )
                     routines.forEach { r ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -233,7 +242,26 @@ fun TodayScreen(onEdit: (AddTarget) -> Unit, onSettings: () -> Unit) {
             }
         }
 
-        // ---- Yaklaşan ----
+        if (s.paused.isNotEmpty()) {
+            item(key = "paused") {
+                SectionCard {
+                    Header("⏸️ Ara verilenler", null)
+                    s.paused.forEach { r ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f).clickable { onEdit(AddTarget.EditHabit(r.habit)) }) {
+                                Text(r.habit.name, style = MaterialTheme.typography.bodyLarge)
+                                Hint(
+                                    Pauses.active(r.habit, today)?.returnText().orEmpty() +
+                                        if (r.info.current > 0) " · 🔥 ${r.info.current} günlük seri korunuyor" else ""
+                                )
+                            }
+                            TextButton(onClick = { vm.resume(r.habit) }) { Text("Devam et") }
+                        }
+                    }
+                }
+            }
+        }
+
         if (s.upcoming.isNotEmpty()) {
             item {
                 SectionCard {
@@ -265,6 +293,9 @@ fun TodayScreen(onEdit: (AddTarget) -> Unit, onSettings: () -> Unit) {
     ask?.let { goal ->
         CompleteGoalDialog(goal, onYes = { vm.archive(goal) }, onDismiss = { vm.askComplete.value = null })
     }
+    sorting?.let { habits ->
+        SortDialog(habits, today, onSave = { vm.reorder(it); sorting = null }, onDismiss = { sorting = null })
+    }
     editGroup?.let { g ->
         GroupDialog(
             group = g,
@@ -276,27 +307,28 @@ fun TodayScreen(onEdit: (AddTarget) -> Unit, onSettings: () -> Unit) {
 }
 
 @Composable
-private fun Header(title: String, trailing: String?, onClick: (() -> Unit)? = null) {
+private fun Header(title: String, trailing: String?, onClick: (() -> Unit)? = null, onSort: (() -> Unit)? = null) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Row(
             if (onClick != null) Modifier.clip(MaterialTheme.shapes.small).clickable(onClick = onClick) else Modifier,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            // Düzenlenebilir grup başlığı küçük bir kalemle belli olur.
             if (onClick != null) Text("  ✎", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        if (onSort != null) Text(
+            "↕ Sırala",
+            Modifier.padding(start = 6.dp).clip(MaterialTheme.shapes.small).clickable(onClick = onSort).padding(6.dp),
+            style = MaterialTheme.typography.labelLarge,
+            color = AppColors.accentColor,
+        )
         Spacer(Modifier.weight(1f))
         if (trailing != null) Text(trailing, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
-/**
- * Tek seferlik görev satırı. Toplam hedefli görevde (ör. 300 sayfa) yuvarlak düğme
- * "bugün kaç sayfa?" diye sorar ve altta ilerleme çubuğu görünür.
- */
 @Composable
-private fun TaskRow(t: Todo, today: LocalDate, onToggle: () -> Unit, onProgress: (Int) -> Unit, onEdit: () -> Unit) {
+private fun TaskRow(t: Todo, today: LocalDate, onToggle: () -> Unit, onProgress: (Int) -> Unit, onEdit: () -> Unit, onPostpone: () -> Unit) {
     val haptics = LocalHapticFeedback.current
     var ask by remember { mutableStateOf(false) }
     val late = Todos.bucket(t, today) == TodoBucket.OVERDUE
@@ -361,6 +393,7 @@ private fun TaskRow(t: Todo, today: LocalDate, onToggle: () -> Unit, onProgress:
                 TimeLine(at, passed = Reminders.todoPending(t, today) && rememberNowMinute() >= at)
             }
         }
+        if (late) TextButton(onClick = onPostpone) { Text("Yarına at") }
     }
     if (ask) {
         AmountDialog(
@@ -377,7 +410,6 @@ private fun TaskRow(t: Todo, today: LocalDate, onToggle: () -> Unit, onProgress:
 
 private fun nowMinute(): Int = LocalTime.now().let { it.hour * 60 + it.minute }
 
-/** Şu anki dakika; ekran açıkken saat geçince "saati geçti" kendiliğinden görünsün diye yarım dakikada bir güncellenir. */
 @Composable
 private fun rememberNowMinute(): Int {
     val now by produceState(nowMinute()) {
@@ -389,7 +421,6 @@ private fun rememberNowMinute(): Int {
     return now
 }
 
-/** "⏰ 09:00", saati geçmiş ve yapılmamışsa kırmızı "⏰ 09:00 · saati geçti". */
 @Composable
 private fun TimeLine(minute: Int, passed: Boolean) {
     Text(

@@ -2,27 +2,25 @@ package com.breadnot.app
 
 import com.breadnot.app.data.Frequency
 import com.breadnot.app.data.Habit
-import com.breadnot.app.data.LogKind
 import com.breadnot.app.domain.Chain
+import java.time.LocalDate
+import kotlin.math.hypot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDate
-import kotlin.math.hypot
 
 class ChainTest {
     private val monday = LocalDate.of(2027, 1, 4)
     private fun habit(f: Frequency = Frequency.DAILY, times: Int = 3) =
         Habit(id = 1, name = "R", frequency = f, timesPerWeek = times, createdDay = monday.toEpochDay())
-    private fun done(vararg days: Int) = days.associate { monday.toEpochDay() + it to LogKind.DONE }
+    private fun done(vararg days: Int) = days.map { monday.toEpochDay() + it }.toSet()
 
     @Test fun yearHasOneRingPerMonday() {
         val y = Chain.mondays(2027)
         assertEquals(52, y.size)
         assertEquals(monday, y.first())
         assertEquals(LocalDate.of(2027, 12, 27), y.last())
-        // 1 Ocak'ı pazartesi olan yılda 53 halka vardır.
         assertEquals(53, Chain.mondays(2029).size)
     }
 
@@ -38,7 +36,6 @@ class ChainTest {
         assertTrue(ring(0, 2, 5, 6).closed)
         assertEquals(0, ring(0, 2, 5, 6).rays)
         assertEquals(3, ring(0, 1, 2, 3, 4, 5, 6).rays)
-        // Sonraki haftanın günü bu halkaya sayılmaz.
         assertEquals(1, ring(6, 7).done)
     }
 

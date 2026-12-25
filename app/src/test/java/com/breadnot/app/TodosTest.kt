@@ -1,13 +1,14 @@
 package com.breadnot.app
 
 import com.breadnot.app.data.Todo
+import com.breadnot.app.domain.TodoBucket
 import com.breadnot.app.domain.Todos
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDate
 
 class TodosTest {
     private val today = LocalDate.of(2026, 12, 6)
@@ -24,7 +25,6 @@ class TodosTest {
     }
 
     @Test fun quotaStaysFixedDuringTheDay() {
-        // Bugün 30 yapıldı: pay gün başındaki kalana göre 50 kalır, 30/50.
         val t = pushups(progress = 30, dayAmount = 30, amountDay = key)
         assertEquals(50, Todos.dailyQuota(t, today))
         assertEquals(30, Todos.todayAmount(t, today))
@@ -35,7 +35,6 @@ class TodosTest {
         val t = pushups(progress = 50, dayAmount = 50, amountDay = key)
         assertTrue(Todos.dailyDone(t, today))
         assertTrue(Todos.doneForToday(t, today))
-        // Ertesi gün yeni pay başlar: 1250 / 25 = 50.
         val tomorrow = today.plusDays(1)
         assertEquals(0, Todos.todayAmount(t, tomorrow))
         assertEquals(50, Todos.dailyQuota(t, tomorrow))
@@ -43,7 +42,6 @@ class TodosTest {
     }
 
     @Test fun skippedDayRaisesQuota() {
-        // Hiç yapılmadan bir gün geçti: 1300 / 25 = 52.
         assertEquals(52, Todos.dailyQuota(pushups(), today.plusDays(1)))
     }
 
@@ -51,5 +49,15 @@ class TodosTest {
         assertNull(Todos.dailyQuota(pushups().copy(dueDay = null), today))
         assertNull(Todos.dailyQuota(pushups(), LocalDate.of(2027, 1, 1)))
         assertNull(Todos.dailyQuota(pushups().copy(done = true), today))
+    }
+
+    @Test fun postponeMovesOverdueTaskToTomorrow() {
+        val late = Todo(text = "Diş doktoru", createdAt = 0, dueDay = key - 3)
+        val t = Todos.postponed(late, today)
+        assertEquals(TodoBucket.UPCOMING, Todos.bucket(t, today))
+        assertEquals(TodoBucket.TODAY, Todos.bucket(t, today.plusDays(1)))
+        val total = Todos.postponed(late.copy(target = 300, progress = 120), today)
+        assertEquals(TodoBucket.TODAY, Todos.bucket(total, today))
+        assertEquals(key + 1, total.dueDay)
     }
 }

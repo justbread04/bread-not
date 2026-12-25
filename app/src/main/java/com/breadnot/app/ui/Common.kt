@@ -43,7 +43,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 
-/** Repository'i alan basit ViewModel fabrikası (ayrı bir DI kütüphanesi gerekmez). */
 @Composable
 inline fun <reified VM : ViewModel> appViewModel(crossinline create: (Repository) -> VM): VM {
     val app = LocalContext.current.applicationContext as BreadNotApp
@@ -53,7 +52,6 @@ inline fun <reified VM : ViewModel> appViewModel(crossinline create: (Repository
 @Composable
 fun repository(): Repository = (LocalContext.current.applicationContext as BreadNotApp).repo
 
-/** Bugünün tarihi; gece yarısı geçince kendiliğinden değişir (uygulama açık kalsa bile). */
 fun currentDay(): Flow<LocalDate> = flow {
     while (true) {
         emit(LocalDate.now())
@@ -61,7 +59,6 @@ fun currentDay(): Flow<LocalDate> = flow {
     }
 }.distinctUntilChanged()
 
-/** Sol kenarında isteğe bağlı renk şeridi olan kart. */
 @Composable
 fun SectionCard(
     modifier: Modifier = Modifier,
@@ -109,7 +106,6 @@ fun EmptyHint(emoji: String, title: String, text: String) {
     }
 }
 
-/** Sekme başlığı; sağında ⚙️ ayarlar düğmesi. */
 @Composable
 fun ScreenTitle(text: String, onSettings: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -118,17 +114,14 @@ fun ScreenTitle(text: String, onSettings: () -> Unit) {
     }
 }
 
-/** Form ve kartlardaki küçük başlık. */
 @Composable
 fun Label(text: String) =
     Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
 
-/** Gri, küçük açıklama yazısı. */
 @Composable
 fun Hint(text: String, modifier: Modifier = Modifier) =
     Text(text, modifier, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-/** Gün seçme penceresi; [earliest] öncesi seçilemez. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DayPickerDialog(initial: LocalDate, earliest: LocalDate, onPick: (LocalDate) -> Unit, onDismiss: () -> Unit) {

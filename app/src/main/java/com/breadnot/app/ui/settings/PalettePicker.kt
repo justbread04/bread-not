@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import com.breadnot.app.domain.LocalPalette
 import com.breadnot.app.domain.Palette
 
-/** Geçerli temaya (açık/koyu) uygun iki palet; seçili olan çerçeveli. */
 @Composable
 fun PalettePicker(onPick: (Palette) -> Unit) {
     val current = LocalPalette.current
@@ -34,7 +33,6 @@ fun PalettePicker(onPick: (Palette) -> Unit) {
     }
 }
 
-/** Paletin kendi arka planı üstünde ana, hedef ve görev renkleri. */
 @Composable
 private fun PaletteOption(p: Palette, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)

@@ -2,17 +2,16 @@ package com.breadnot.app
 
 import com.breadnot.app.data.Frequency
 import com.breadnot.app.data.Habit
-import com.breadnot.app.data.LogKind
 import com.breadnot.app.data.Todo
 import com.breadnot.app.domain.Reminders
+import java.time.LocalDate
+import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDate
-import java.time.LocalDateTime
 
 class RemindersTest {
     private val today = LocalDate.of(2026, 12, 21)
@@ -23,9 +22,7 @@ class RemindersTest {
         assertTrue(Reminders.message("Kitap oku", "🔥", 2, day).title.startsWith("📚"))
         assertTrue(Reminders.message("Annemi ara", null, 3, day).title.startsWith("📞"))
         assertTrue(Reminders.message("Faturayı öde", null, 4, day).title.startsWith("💳"))
-        // "ödev" ödeme değil, ders sayılır.
         assertTrue(Reminders.message("Matematik ödevi", null, 5, day).title.startsWith("🧠"))
-        // Tanınmayan işte rutinin kendi emojisi, o da yoksa ⏰.
         assertTrue(Reminders.message("Bitki sula", "🌱", 6, day).title.startsWith("🌱"))
         assertTrue(Reminders.message("Proje sunumu", null, 7, day).title.startsWith("⏰"))
         assertTrue(Reminders.message("Proje sunumu", null, 7, day).title.contains("Proje sunumu"))
@@ -41,7 +38,6 @@ class RemindersTest {
     @Test fun nextTriggerPicksSoonestLaterTime() {
         val now = LocalDateTime.of(2026, 12, 21, 10, 0)
         assertEquals(LocalDateTime.of(2026, 12, 21, 18, 0), Reminders.nextTrigger(listOf(540, 1080), now))
-        // Bugünküler geçtiyse yarının ilki; tam şu an olan da yarına kayar.
         assertEquals(LocalDateTime.of(2026, 12, 22, 9, 0), Reminders.nextTrigger(listOf(540, 600), now))
         assertNull(Reminders.nextTrigger(emptyList(), now))
     }
@@ -56,11 +52,10 @@ class RemindersTest {
 
     @Test fun habitPendingOnlyWhenScheduledAndNotDone() {
         val h = Habit(id = 1, name = "Omega-3", reminderMinute = 540, createdDay = day - 10)
-        assertTrue(Reminders.habitPending(h, emptyMap(), today))
-        assertFalse(Reminders.habitPending(h, mapOf(day to LogKind.DONE), today))
-        // Pazartesi değil sadece Salı planlı.
-        assertFalse(Reminders.habitPending(h.copy(frequency = Frequency.DAYS, daysMask = 0b10), emptyMap(), today))
+        assertTrue(Reminders.habitPending(h, emptySet(), today))
+        assertFalse(Reminders.habitPending(h, setOf(day), today))
+        assertFalse(Reminders.habitPending(h.copy(frequency = Frequency.DAYS, daysMask = 0b10), emptySet(), today))
         val weekly = h.copy(frequency = Frequency.WEEKLY, timesPerWeek = 1)
-        assertFalse(Reminders.habitPending(weekly, mapOf(day - 0 to LogKind.DONE), today))
+        assertFalse(Reminders.habitPending(weekly, setOf(day - 0), today))
     }
 }

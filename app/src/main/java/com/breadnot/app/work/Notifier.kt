@@ -27,8 +27,6 @@ object Notifier {
                 NotificationChannel(CH_SUMMARY, "Haftalık özet", NotificationManager.IMPORTANCE_LOW),
             )
         )
-        // Notlar kaldırıldı: eski "Tekrar zamanı" kanalı silinir.
-        nm.deleteNotificationChannel("learning")
     }
 
     fun canNotify(context: Context): Boolean =

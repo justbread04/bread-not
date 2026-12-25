@@ -13,11 +13,6 @@ import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
 
-/**
- * 15 dakikada bir çalışır:
- *  - saati gelmiş hatırlatmalar (tam saatli alarm kaçarsa yedek), akşam "serin bozulmak üzere" uyarısı
- *  - pazar akşamı haftalık özet (duran hedefler dahil)
- */
 class CheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -32,10 +27,9 @@ class CheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         ReminderAlarm.notifyDue(applicationContext, repo, now)
         ReminderAlarm.reschedule(applicationContext, repo)
 
-        // Akşam "serin bozulmak üzere" uyarısı: sadece bugün yapılmazsa hafta artık tutmuyorsa.
         if (now.hour >= 21) for ((habit, logs) in repo.habitsWithLogs()) {
             val info = Streaks.compute(habit, logs, today)
-            if (info.lastChance && info.scheduledToday && prefs.shouldNotify("warn_${habit.id}", dayKey)) {
+            if (info.lastChance && prefs.shouldNotify("warn_${habit.id}", dayKey)) {
                 Notifier.show(
                     applicationContext, (2000 + habit.id).toInt(), Notifier.CH_HABITS,
                     "🔥 Serin bozulmak üzere",

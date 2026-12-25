@@ -2,13 +2,18 @@ package com.breadnot.app.data
 
 import com.breadnot.app.domain.GoalView
 import com.breadnot.app.domain.Goals
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import java.time.LocalDate
 
-/** Hedeflerle ilgili ham kayıtlar; ekranlar bunları [Goals.build] ile birleştirir. */
+/** [all] içinde [part]'ın kapladığı yerleri [part]'ın yeni sırasıyla doldurur. */
+fun reordered(all: List<Long>, part: List<Long>): List<Long> {
+    val next = part.iterator()
+    return all.map { if (it in part) next.next() else it }
+}
+
 data class GoalParts(val goals: List<Goal>, val entries: List<GoalEntry>)
 
 class Repository(db: AppDatabase, val prefs: Prefs) {
@@ -16,11 +21,8 @@ class Repository(db: AppDatabase, val prefs: Prefs) {
     private val habits = db.habitDao()
     private val goals = db.goalDao()
 
-    // ---------------- Görevler (tek seferlik) ----------------
-
     fun observeTodos(): Flow<List<Todo>> = todos.observeAll()
 
-    /** Yeni görev ekler ya da var olanı günceller. */
     suspend fun saveTodo(todo: Todo) {
         if (todo.id == 0L) todos.insert(todo.copy(text = todo.text.trim(), createdAt = System.currentTimeMillis()))
         else todos.update(todo.copy(text = todo.text.trim()).let(::withCompletion))
@@ -31,7 +33,6 @@ class Repository(db: AppDatabase, val prefs: Prefs) {
         todos.update(todo.copy(done = done, doneDay = if (done) LocalDate.now().toEpochDay() else null))
     }
 
-    /** Toplam hedefe miktar ekler (ör. +25 sayfa). Bugün girilen miktar da ayrıca tutulur. Hedefe ulaşınca görev biter. */
     suspend fun addProgress(todo: Todo, amount: Int) {
         val day = LocalDate.now().toEpochDay()
         val before = if (todo.amountDay == day) todo.dayAmount else 0
@@ -58,21 +59,17 @@ class Repository(db: AppDatabase, val prefs: Prefs) {
 
     suspend fun deleteTodo(todo: Todo) = todos.delete(todo)
 
-    /** Bitmemiş görevler (bildirimler için). */
     suspend fun openTodos(): List<Todo> = todos.open()
-
-    // ---------------- Rutinler (tekrarlayan, seri sayacıyla) ----------------
 
     fun observeHabits(): Flow<List<Habit>> = habits.observeHabits()
 
-    /** habitId -> (gün -> kayıt) */
-    fun observeLogs(): Flow<Map<Long, Map<Long, LogKind>>> = habits.observeLogs().map { list ->
-        list.groupBy { it.habitId }.mapValues { (_, l) -> l.associate { it.day to it.kind } }
+    fun observeLogs(): Flow<Map<Long, Set<Long>>> = habits.observeLogs().map { list ->
+        list.groupBy { it.habitId }.mapValues { (_, l) -> l.map { it.day }.toSet() }
     }
 
     suspend fun saveHabit(habit: Habit) {
         if (habit.id == 0L) {
-            habits.upsert(habit.copy(createdDay = LocalDate.now().toEpochDay()))
+            habits.upsert(habit.copy(createdDay = LocalDate.now().toEpochDay(), sortOrder = habits.lastOrder() + 1))
         } else {
             habits.upsert(habit)
         }
@@ -80,13 +77,11 @@ class Repository(db: AppDatabase, val prefs: Prefs) {
 
     fun observeGroups(): Flow<List<RoutineGroup>> = habits.observeGroups()
 
-    /** Grubu kaydeder, id'sini döner (yeni grup hemen seçilebilsin diye). */
     suspend fun saveGroup(group: RoutineGroup): Long {
         val g = group.copy(name = group.name.trim())
         return habits.upsertGroup(g).takeIf { it > 0 } ?: g.id
     }
 
-    /** Grubu siler; içindeki rutinler silinmez, "🔁 Rutinler" altına döner. */
     suspend fun deleteGroup(group: RoutineGroup) {
         habits.ungroup(group.id)
         habits.deleteGroup(group.id)
@@ -97,58 +92,54 @@ class Repository(db: AppDatabase, val prefs: Prefs) {
         habits.delete(habit)
     }
 
-    /** habitId -> (gün -> girilen miktar), sadece miktar girilmiş günler. */
     fun observeAmounts(): Flow<Map<Long, Map<Long, Int>>> = habits.observeLogs().map { list ->
         list.filter { it.amount > 0 }.groupBy { it.habitId }.mapValues { (_, l) -> l.associate { it.day to it.amount } }
     }
 
     /**
-     * Bugünü miktarıyla birlikte tamamlandı olarak işaretler (ör. 25 sayfa).
+     * [day] gününü miktarıyla birlikte tamamlandı olarak işaretler (ör. 25 sayfa).
      * Rutin bir hedefe bağlıysa miktar hedefe de eklenir; hedef bununla dolduysa o hedef döner.
      */
-    suspend fun setTodayAmount(habit: Habit, amount: Int): Goal? {
-        val today = LocalDate.now().toEpochDay()
+    suspend fun markDay(habit: Habit, amount: Int = 0, day: Long = LocalDate.now().toEpochDay()): Goal? {
         val n = amount.coerceAtLeast(0)
-        val before = habits.logs(habit.id).firstOrNull { it.day == today }?.amount ?: 0
-        habits.insertLog(HabitLog(habit.id, today, LogKind.DONE, n))
-        return addToLinkedGoal(habit, n - before)
+        val before = log(habit, day)?.amount ?: 0
+        habits.insertLog(HabitLog(habit.id, day, n))
+        return addToLinkedGoal(habit, n - before, day)
     }
 
-    /** Bugünün işaretini açıp kapatır. Kapatılırken girilmiş miktar bağlı hedeften de geri alınır. */
+    suspend fun unmarkDay(habit: Habit, day: Long = LocalDate.now().toEpochDay()) {
+        val current = log(habit, day) ?: return
+        habits.deleteLog(habit.id, day)
+        addToLinkedGoal(habit, -current.amount, day)
+    }
+
     suspend fun toggleToday(habit: Habit) {
-        val today = LocalDate.now().toEpochDay()
-        val current = habits.logs(habit.id).firstOrNull { it.day == today }
-        if (current?.kind == LogKind.DONE) {
-            habits.deleteLog(habit.id, today)
-            addToLinkedGoal(habit, -current.amount)
-        } else {
-            habits.insertLog(HabitLog(habit.id, today, LogKind.DONE))
-        }
+        if (log(habit, LocalDate.now().toEpochDay()) != null) unmarkDay(habit) else markDay(habit)
     }
 
-    /** Rutinin bağlı olduğu (arşivde olmayan) hedefe [delta] ekler; hedef bununla dolduysa onu döner. */
-    private suspend fun addToLinkedGoal(habit: Habit, delta: Int): Goal? {
+    private suspend fun log(habit: Habit, day: Long) = habits.logs(habit.id).firstOrNull { it.day == day }
+
+    private suspend fun addToLinkedGoal(habit: Habit, delta: Int, day: Long): Goal? {
         if (delta == 0) return null
         val goal = habit.goalId?.let { goals.goal(it) }?.takeIf { it.archivedDay == null } ?: return null
-        return goal.takeIf { addGoalAmount(it, delta) }
+        return goal.takeIf { addGoalAmount(it, delta, day) }
     }
 
-    suspend fun habitsWithLogs(): List<Pair<Habit, Map<Long, LogKind>>> =
-        habits.habits().map { h -> h to habits.logs(h.id).associate { it.day to it.kind } }
+    suspend fun reorderHabits(ids: List<Long>) =
+        reordered(habits.habits().map { it.id }, ids).forEachIndexed { i, id -> habits.setOrder(id, i + 1) }
 
-    // ---------------- Hedefler ----------------
+    suspend fun habitsWithLogs(): List<Pair<Habit, Set<Long>>> =
+        habits.habits().map { h -> h to habits.logs(h.id).map { it.day }.toSet() }
 
     fun observeGoalParts(): Flow<GoalParts> =
         combine(goals.observeGoals(), goals.observeEntries(), ::GoalParts)
 
-    /** Bildirimler için anlık hedef listesi. */
     suspend fun goalViews(today: LocalDate): List<GoalView> {
         val hl = habitsWithLogs()
         val p = observeGoalParts().first()
         return Goals.build(p.goals, p.entries, hl.map { it.first }, hl.associate { it.first.id to it.second }, today)
     }
 
-    /** Hedefi kaydeder ve seçilen rutinleri ona bağlar. Hedefin id'sini döner. */
     suspend fun saveGoal(goal: Goal, habitIds: Set<Long>): Long {
         val g = goal.copy(name = goal.name.trim(), unit = goal.unit.trim())
         val id = if (g.id == 0L) goals.insert(g.copy(createdDay = LocalDate.now().toEpochDay())) else g.id.also { goals.update(g) }
@@ -168,10 +159,8 @@ class Repository(db: AppDatabase, val prefs: Prefs) {
         goals.update(fresh.copy(archivedDay = if (archived) LocalDate.now().toEpochDay() else null))
     }
 
-    /** Hedefe sayı ekler (ör. +40 sayfa). Hedef bununla tamamlandıysa true döner. */
-    suspend fun addGoalAmount(goal: Goal, amount: Int): Boolean {
+    suspend fun addGoalAmount(goal: Goal, amount: Int, day: Long = LocalDate.now().toEpochDay()): Boolean {
         val wasComplete = isGoalComplete(goal.id)
-        val day = LocalDate.now().toEpochDay()
         val prev = goals.entry(goal.id, day)?.amount ?: 0
         goals.putEntry(GoalEntry(goal.id, day, prev + amount))
         return !wasComplete && isGoalComplete(goal.id)

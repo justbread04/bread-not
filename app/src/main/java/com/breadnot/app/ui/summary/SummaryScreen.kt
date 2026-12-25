@@ -39,7 +39,6 @@ import androidx.lifecycle.viewModelScope
 import com.breadnot.app.R
 import com.breadnot.app.data.GoalParts
 import com.breadnot.app.data.Habit
-import com.breadnot.app.data.LogKind
 import com.breadnot.app.data.Repository
 import com.breadnot.app.data.RoutineGroup
 import com.breadnot.app.data.Todo
@@ -49,10 +48,10 @@ import com.breadnot.app.domain.Fmt
 import com.breadnot.app.domain.GoalView
 import com.breadnot.app.domain.Goals
 import com.breadnot.app.domain.RoutineWeek
-import com.breadnot.app.domain.StreakInfo
 import com.breadnot.app.domain.Streaks
 import com.breadnot.app.domain.WeekReport
 import com.breadnot.app.domain.Weekly
+import com.breadnot.app.domain.byGroup
 import com.breadnot.app.ui.Hint
 import com.breadnot.app.ui.SectionCard
 import com.breadnot.app.ui.appViewModel
@@ -66,7 +65,6 @@ import kotlinx.coroutines.flow.stateIn
 
 data class Stat(val emoji: String, val label: String, val now: Long, val prev: Long)
 
-/** Seviye rozeti: en iyi rutinin puanı [goal]'a ulaşınca kazanılır (bkz. [StreakInfo.points]). */
 data class Badge(val level: Int, @DrawableRes val icon: Int, val name: String, val desc: String, val progress: Int, val goal: Int) {
     val earned get() = progress >= goal
 }
@@ -93,19 +91,15 @@ private val LEVELS = listOf(
     Triple(R.drawable.badge_15, "Sonsuz", "Ebedi ve sarsılmaz zirve") to 500,
 )
 
-/** "Hedefler bu hafta" satırı. [stalledDays] doluysa hedef ⏸ durdu. */
 data class GoalReview(val name: String, val progress: String?, val stalledDays: Int?)
 
 data class SummaryState(
-    /** 0 = bu hafta, -1 = geçen hafta... */
     val offset: Int = 0,
     val weekStart: LocalDate = Streaks.weekStart(LocalDate.now()),
     val canGoBack: Boolean = false,
     val stats: List<Stat> = emptyList(),
     val report: WeekReport? = null,
-    /** Süre kartı ancak dakikası girilmiş bir rutin varsa görünür. */
     val showTime: Boolean = false,
-    /** Karne: gruplar sırasıyla, grupsuzlar (null) en sonda. */
     val groups: List<Pair<RoutineGroup?, List<RoutineWeek>>> = emptyList(),
     val goals: List<GoalReview> = emptyList(),
     val badges: List<Badge> = emptyList(),
@@ -125,7 +119,7 @@ private fun review(v: GoalView, today: LocalDate): GoalReview {
 private data class Data(
     val todos: List<Todo>,
     val habits: List<Habit>,
-    val logs: Map<Long, Map<Long, LogKind>>,
+    val logs: Map<Long, Set<Long>>,
     val amounts: Map<Long, Map<Long, Int>>,
     val goalParts: GoalParts,
 )
@@ -153,20 +147,17 @@ class SummaryViewModel(repo: Repository) : ViewModel() {
         fun inWeek(day: Long, ws: LocalDate) = day >= ws.toEpochDay() && day <= Weekly.weekEnd(ws).toEpochDay()
 
         fun todosDone(ws: LocalDate) = todos.count { t -> t.doneDay?.let { inWeek(it, ws) } == true }.toLong()
-        fun routineDays(ws: LocalDate) = logs.values.sumOf { m -> m.count { (day, k) -> k == LogKind.DONE && inWeek(day, ws) } }.toLong()
+        fun routineDays(ws: LocalDate) = logs.values.sumOf { m -> m.count { inWeek(it, ws) } }.toLong()
         val stats = listOf(
             Stat("📌", "Biten görev", todosDone(weekStart), todosDone(prevStart)),
             Stat("🔁", "Yapılan rutin günü", routineDays(weekStart), routineDays(prevStart)),
         )
 
-        // En eski kayıttan önceki haftalara gidilmez.
-        val earliest = (habits.map { it.createdDay } + logs.values.flatMap { it.keys } + todos.mapNotNull { it.doneDay })
+        val earliest = (habits.map { it.createdDay } + logs.values.flatten() + todos.mapNotNull { it.doneDay })
             .minOrNull() ?: today.toEpochDay()
         val canGoBack = weekStart.isAfter(Streaks.weekStart(LocalDate.ofEpochDay(earliest)))
 
         val report = Weekly.report(habits, logs, amounts, weekStart, today)
-        val byGroup = report.routines.groupBy { r -> groups.firstOrNull { it.id == r.habit.groupId } }
-        val grouped = groups.mapNotNull { g -> byGroup[g]?.let { g to it } } + listOfNotNull(byGroup[null]?.let { null to it })
 
         val bestPoints = habits.maxOfOrNull { Streaks.compute(it, logs[it.id].orEmpty(), today).points } ?: 0
         val badges = LEVELS.mapIndexed { i, (info, points) ->
@@ -184,7 +175,7 @@ class SummaryViewModel(repo: Repository) : ViewModel() {
             stats = stats,
             report = report,
             showTime = habits.any { it.minutes > 0 && it.createdDay <= end.toEpochDay() },
-            groups = grouped,
+            groups = report.routines.byGroup(groups) { it.habit },
             goals = goals,
             badges = badges,
         )
@@ -248,7 +239,6 @@ fun SummaryScreen(onSettings: () -> Unit, onChain: () -> Unit) {
     }
 }
 
-/** "‹ Bu hafta ›" ve tarih aralığı; ‹ geçmiş haftalara gider. */
 @Composable
 private fun WeekHeader(s: SummaryState, onBack: () -> Unit, onNext: () -> Unit, onSettings: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -312,7 +302,6 @@ private val DOT = 14.dp
 private val DOT_GAP = 5.dp
 private val DAY_LETTERS = listOf("P", "S", "Ç", "P", "C", "C", "P")
 
-/** Bir grubun karnesi: başlıkta grup puanı, her rutin için 7 günlük noktalar. */
 @Composable
 private fun GroupCard(title: String, routines: List<RoutineWeek>, current: Boolean) {
     val done = routines.sumOf { it.done }
@@ -437,7 +426,6 @@ private fun BadgeTile(b: Badge, modifier: Modifier) {
             painterResource(b.icon),
             contentDescription = b.name,
             modifier = Modifier.size(64.dp).alpha(if (b.earned) 1f else 0.35f),
-            // Kazanılmamış rozet gri görünür.
             colorFilter = if (b.earned) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }),
         )
         Spacer(Modifier.height(6.dp))

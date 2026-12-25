@@ -15,7 +15,6 @@ import com.breadnot.app.work.Notifier
 
 class MainActivity : ComponentActivity() {
 
-    /** Bildirime dokunulunca açılacak ekran. */
     private val pendingRoute = mutableStateOf<String?>(null)
 
     private val askNotifications =

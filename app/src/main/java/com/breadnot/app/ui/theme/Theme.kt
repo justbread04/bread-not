@@ -26,7 +26,6 @@ import com.breadnot.app.domain.LocalPalette
 import com.breadnot.app.domain.Palette
 import com.breadnot.app.ui.repository
 
-/** Paletin renklerini Material bileşenlerinin (buton, sayfa, sekme çubuğu…) renk şemasına dağıtır. */
 private fun Palette.scheme(): ColorScheme {
     val base = if (dark) darkColorScheme() else lightColorScheme()
     val tint = primary.copy(alpha = 0.18f).compositeOver(background)
@@ -36,6 +35,8 @@ private fun Palette.scheme(): ColorScheme {
         secondary = primary, onSecondary = onPrimary,
         secondaryContainer = tint, onSecondaryContainer = text,
         background = background, onBackground = text,
+        inverseSurface = text, inverseOnSurface = background,
+        inversePrimary = primary.copy(alpha = 0.35f).compositeOver(background),
         surface = background, onSurface = text, onSurfaceVariant = muted,
         surfaceVariant = card, surfaceContainer = card,
         surfaceContainerLowest = background, surfaceContainerLow = background,
@@ -83,7 +84,6 @@ fun BreadNotTheme(content: @Composable () -> Unit) {
     }
 }
 
-/** Durum ve gezinme çubuğu ikonları, uygulamanın temasına (telefonunkine değil) uysun. */
 @Composable
 private fun SystemBarIcons(dark: Boolean) {
     val view = LocalView.current

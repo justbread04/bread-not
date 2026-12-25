@@ -1,7 +1,6 @@
 package com.breadnot.app.domain
 
 import com.breadnot.app.data.Habit
-import com.breadnot.app.data.LogKind
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
@@ -11,43 +10,31 @@ import kotlin.math.hypot
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** Zincirin bir halkası = bir hafta. */
 data class Ring(
-    /** Haftanın pazartesisi. */
     val monday: LocalDate,
-    /** O hafta rutinin yapıldığı gün sayısı. */
     val done: Int,
-    /** Halkanın kapanması için gereken gün (bkz. [Streaks.needed]). */
     val goal: Int,
 ) {
     val closed: Boolean get() = done >= goal
-    /** Halkanın dolan kısmı (0..1). */
     val fraction: Float get() = (done.toFloat() / goal).coerceAtMost(1f)
-    /** Kapandıktan sonra yapılan fazla günler; halkanın dışına çizgi olarak eklenir. */
     val rays: Int get() = (done - goal).coerceIn(0, 3)
 }
 
-/** Halkanın şekildeki yeri; [outX], [outY] zincirin dışına bakan birim yön. */
 data class RingSpot(val x: Float, val y: Float, val outX: Float, val outY: Float)
 
-/** Yıllık zincir: her pazartesi bir halka, seriyi sürdüren hafta halkayı kapatır. */
 object Chain {
-    /** Haftanın ait olduğu zincir yılı, pazartesisinin yılıdır. */
     fun yearOf(day: LocalDate): Int = Streaks.weekStart(day).year
 
-    /** Yılın bütün pazartesileri (52 ya da 53). */
     fun mondays(year: Int): List<LocalDate> =
         generateSequence(LocalDate.of(year, 1, 1).with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY))) { it.plusWeeks(1) }
             .takeWhile { it.year == year }
             .toList()
 
-    fun rings(habit: Habit, logs: Map<Long, LogKind>, year: Int): List<Ring> {
+    fun rings(habit: Habit, logs: Set<Long>, year: Int): List<Ring> {
         val start = Streaks.startDay(habit, logs)
-        // Hiç planlı gün olmayan hafta boş halka kalır.
         return mondays(year).map { Ring(it, Streaks.doneInWeek(logs, it), Streaks.needed(habit, it, start).coerceAtLeast(1)) }
     }
 
-    /** Şeklin merkezden uzaklığı: dar yönde 1, uzun yönde [HALF_LENGTH] (halka payı hariç). */
     const val HALF_LENGTH = 2.4142135f
 
     /**

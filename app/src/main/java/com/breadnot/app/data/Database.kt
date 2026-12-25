@@ -3,19 +3,20 @@ package com.breadnot.app.data
 import android.content.Context
 import androidx.room.AutoMigration
 import androidx.room.Dao
-import androidx.room.DeleteColumn
-import androidx.room.DeleteTable
-import androidx.room.migration.AutoMigrationSpec
-import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.room.Database
 import androidx.room.Delete
+import androidx.room.DeleteColumn
+import androidx.room.DeleteTable
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
 import androidx.room.Update
 import androidx.room.Upsert
+import androidx.room.migration.AutoMigrationSpec
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -38,10 +39,10 @@ interface TodoDao {
 
 @Dao
 interface HabitDao {
-    @Query("SELECT * FROM habits ORDER BY id")
+    @Query("SELECT * FROM habits ORDER BY sortOrder, id")
     fun observeHabits(): Flow<List<Habit>>
 
-    @Query("SELECT * FROM habits ORDER BY id")
+    @Query("SELECT * FROM habits ORDER BY sortOrder, id")
     suspend fun habits(): List<Habit>
 
     @Upsert
@@ -64,6 +65,12 @@ interface HabitDao {
 
     @Query("DELETE FROM habit_logs WHERE habitId = :habitId AND day = :day")
     suspend fun deleteLog(habitId: Long, day: Long)
+
+    @Query("SELECT COALESCE(MAX(sortOrder), 0) FROM habits")
+    suspend fun lastOrder(): Int
+
+    @Query("UPDATE habits SET sortOrder = :order WHERE id = :habitId")
+    suspend fun setOrder(habitId: Long, order: Int)
 
     @Query("SELECT * FROM routine_groups ORDER BY id")
     fun observeGroups(): Flow<List<RoutineGroup>>
@@ -119,31 +126,24 @@ interface GoalDao {
 
 @Database(
     entities = [Habit::class, HabitLog::class, Todo::class, Goal::class, GoalEntry::class, RoutineGroup::class],
-    version = 12,
-    exportSchema = true,
-    // 2: takviyeler (habits'e yeni sütunlar + dose_logs). Mevcut veriler korunur.
-    // 3: giderler kaldırıldı (tablolar silinir), yapılacaklar ve seri miktarı (ör. sayfa) eklendi.
-    // 4: sade sürüm. Görevlere tarih/toplam hedef eklendi; takviyeler normal rutin oldu, doz tablosu silindi.
+    version = 13,
+    // Eski sürümlerden güncelleyenlerin kayıtları korunsun diye geçişlerin hiçbiri silinmez.
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3, spec = DropExpenses::class),
         AutoMigration(from = 3, to = 4, spec = SimplifyV4::class),
-        // 5: notlar kalıcı olarak silindi, kullanılmayan takviye sütunları kaldırıldı.
         AutoMigration(from = 4, to = 5, spec = DropNotes::class),
-        // 6: hedefler (adımlar, girilen sayılar) ve rutinin bağlı olduğu hedef.
         AutoMigration(from = 5, to = 6),
         AutoMigration(from = 6, to = 7),
         AutoMigration(from = 7, to = 8),
-        // 9: hedef adımları kaldırıldı (tablo silinir).
         AutoMigration(from = 8, to = 9, spec = DropGoalSteps::class),
-        // 10: rutin grupları (Bugün'de kendi başlığı altında).
         AutoMigration(from = 9, to = 10),
-        // 11: görevlere "saat kaçta" hatırlatması.
         AutoMigration(from = 10, to = 11),
-        // 12: seri haftada 4 güne göre sayılır; dondurma hakkı kaldırıldı.
         AutoMigration(from = 11, to = 12, spec = DropFreezes::class),
+        AutoMigration(from = 12, to = 13, spec = DropLogKind::class),
     ],
 )
+@TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun todoDao(): TodoDao
     abstract fun habitDao(): HabitDao
@@ -155,7 +155,6 @@ abstract class AppDatabase : RoomDatabase() {
     }
 }
 
-/** Dondurma hakkı kaldırıldı: donmuş gün kayıtları silinir, yapılan günler olduğu gibi kalır. */
 @DeleteColumn.Entries(DeleteColumn(tableName = "habits", columnName = "lastReconciledDay"))
 class DropFreezes : AutoMigrationSpec {
     override fun onPostMigrate(db: SupportSQLiteDatabase) {
@@ -163,15 +162,12 @@ class DropFreezes : AutoMigrationSpec {
     }
 }
 
-/** Hedef adımları uygulamadan kaldırıldı; kayıtları kalıcı olarak silinir. */
 @DeleteTable.Entries(DeleteTable(tableName = "goal_steps"))
 class DropGoalSteps : AutoMigrationSpec
 
-/** Giderler uygulamadan kaldırıldı; kayıtları kalıcı olarak silinir. */
 @DeleteTable.Entries(DeleteTable(tableName = "expenses"), DeleteTable(tableName = "recurring_expenses"))
 class DropExpenses : AutoMigrationSpec
 
-/** Takviyeler sıradan rutin olur: miktar bilgisi ada eklenir, doz kayıtları silinir. */
 @DeleteTable.Entries(DeleteTable(tableName = "dose_logs"))
 class SimplifyV4 : AutoMigrationSpec {
     override fun onPostMigrate(db: SupportSQLiteDatabase) {
@@ -187,3 +183,6 @@ class SimplifyV4 : AutoMigrationSpec {
     DeleteColumn(tableName = "habits", columnName = "dosage"),
 )
 class DropNotes : AutoMigrationSpec
+
+@DeleteColumn.Entries(DeleteColumn(tableName = "habit_logs", columnName = "kind"))
+class DropLogKind : AutoMigrationSpec

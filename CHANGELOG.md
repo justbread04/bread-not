@@ -1,5 +1,14 @@
 # Değişiklikler
 
+## v2.0.0 (2026-12-25)
+- **📅 Geçmiş günü işaretleme:** Rutini düzenlerken son 7 gün görünür; unutulan güne dokunup işaretlenir ya da yanlış işaret kaldırılır. Miktarlı rutinlerde o günün miktarı sorulur ve bağlı hedefe o günle eklenir.
+- **⏸️ Rutine ara verme:** 3 gün, 1 hafta, 2 hafta ya da sen açana kadar. Aradaki rutin Bugün'de "Ara verilenler" altında durur, hatırlatma gelmez ve serisi donar. "Devam et" ile hemen geri gelir.
+- **Yarına at:** Geciken görev tek dokunuşla yarına ertelenir; "Geri al" ile vazgeçilebilir. Toplam hedefli görev Bugün'de kalır, son tarihi yarın olur.
+- **↕ Sırala:** Rutinler istenen sıraya dizilir; Bugün, Özet ve Zincirim aynı sırayı kullanır.
+- Alttaki bilgi çubuğu seçili paletin renklerini kullanır.
+- Veritabanı v13: rutinlere ara ve sıra sütunları eklendi, kullanılmayan kayıt türü sütunu kaldırıldı (veriler korunur).
+- Kod temizliği: gereksiz yorumlar ve kaldırılmış özelliklerin kalıntıları silindi.
+
 ## v1.9.1 (2026-12-25)
 - **🔥 Yeni seri kuralı:** Rutini haftada (Pazartesi–Pazar) en az 4 gün yapmak seriyi sürdürür; hangi günler olduğu önemli değildir. Seri yapılan günleri sayar, 4'ten sonraki ekstra günler de eklenir. Hafta gereken günün altında biterse seri sıfırlanır.
 - Haftada 4 günden az planlı rutinlerde (ör. 2 günde bir ya da haftada 2 kez) planlı günlerin hepsini yapmak yeter. Rutinin eklendiği haftada sadece kalan günler sayılır. Zincirim'deki halkalar da aynı kuralla kapanır.

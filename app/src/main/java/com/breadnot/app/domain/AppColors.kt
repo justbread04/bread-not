@@ -20,7 +20,6 @@ enum class Palette(
     val track: Color,
     val primary: Color,
     val onPrimary: Color,
-    /** "Bugün kaç sayfa? Gir" gibi dokunulabilir yazılar. */
     val accent: Color,
     val todo: Color,
     val habit: Color,
@@ -68,10 +67,8 @@ enum class Palette(
     }
 }
 
-/** Ekranda geçerli palet (BreadNotTheme sağlar). */
 val LocalPalette = staticCompositionLocalOf { Palette.DEFAULT_LIGHT }
 
-/** Uygulamanın vurgu renkleri; seçili paletten okunur. */
 object AppColors {
     val goodColor: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.good
     val todoColor: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.todo

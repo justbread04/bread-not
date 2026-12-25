@@ -24,9 +24,7 @@ class BreadNotApp : Application() {
         super.onCreate()
         repo = Repository(AppDatabase.create(this), Prefs(this))
         Notifier.createChannels(this)
-        // Kaçırılan günler MainActivity.onResume ve CheckWorker'da güncellenir.
         CheckWorker.schedule(this)
-        // Bir iş eklenince, saati değişince ya da bitince hatırlatma alarmı yeniden kurulur.
         appScope.launch {
             combine(repo.observeTodos(), repo.observeHabits()) { todos, habits ->
                 todos.filter { !it.done }.mapNotNull { it.reminderMinute } + habits.mapNotNull { it.reminderMinute }

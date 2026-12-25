@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,7 +55,6 @@ import com.breadnot.app.ui.repository
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
-/** Ekle düğmesinin neyi açtığı: yeni kayıt ya da var olan bir görevi/rutini düzenleme. */
 sealed interface AddTarget {
     data object New : AddTarget
     data class EditTodo(val todo: Todo) : AddTarget
@@ -78,7 +78,6 @@ private enum class Track(val label: String) {
 private fun When.tracks(): List<Track> =
     if (this == When.REPEAT) listOf(Track.CHECK, Track.DAILY_AMOUNT) else listOf(Track.CHECK, Track.TOTAL)
 
-/** Son tarih belliyse " Günde ~50 şınav." gibi tahmini günlük pay. */
 private fun quotaHint(goal: Int?, done: Int, w: When, todayKey: Long, soonDays: Int, laterDay: LocalDate, unit: String): String? {
     val n = goal ?: return null
     val due = when (w) {
@@ -95,15 +94,8 @@ private fun quotaHint(goal: Int?, done: Int, w: When, todayKey: Long, soonDays: 
 
 private val units = listOf("sayfa", "dakika", "km", "tekrar", "bölüm")
 
-/** Hızlı saat seçenekleri (dakika): 08:00, 09:00, 12:00, 18:00, 21:00. */
 private val quickTimes = listOf(480, 540, 720, 1080, 1260)
 
-/**
- * Tek ekleme yeri. Önce ne zaman yapılacağını, sonra nasıl takip edileceğini seçersin:
- *  - Bugün / birkaç gün içinde / ileri tarih / tarihsiz → tek seferlik görev
- *  - Tekrarlı → rutin (seri sayacıyla)
- *  - Takip: bitti işareti, günlük miktar (rutin) ya da toplam hedef (görev)
- */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit) {
@@ -125,7 +117,6 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
                 todo.startDay > todayKey -> When.LATER
                 todo.dueDay == null -> When.NO_DATE
                 todo.dueDay <= todayKey -> When.TODAY
-                // Toplam hedefte uzak son tarih "İleri tarih" olarak seçilmiştir.
                 todo.isProgress && todo.dueDay > todayKey + 7 -> When.LATER
                 else -> When.SOON
             }
@@ -166,6 +157,9 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
     var unit by remember { mutableStateOf(habit?.unit ?: todo?.unit ?: "") }
     var goal by remember { mutableStateOf(todo?.target?.takeIf { it > 0 }?.toString() ?: "") }
     var minutes by remember { mutableStateOf(habit?.minutes?.takeIf { it > 0 }?.toString() ?: "") }
+    val pastEdits = remember { mutableStateMapOf<Long, Int?>() }
+    var pause by remember { mutableStateOf<PauseChoice>(PauseChoice.Keep) }
+    val logs by repo.observeLogs().collectAsState(emptyMap())
     var confirmDelete by remember { mutableStateOf(false) }
 
     val goalN = goal.toIntOrNull()?.takeIf { it > 0 }
@@ -176,7 +170,7 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
 
     fun save() = scope.launch {
         if (whenMode == When.REPEAT) {
-            val base = habit ?: Habit(name = "", createdDay = 0)
+            val base = habit?.let { pause.applyTo(it, today) } ?: Habit(name = "", createdDay = 0)
             repo.saveHabit(
                 base.copy(
                     name = text.trim(),
@@ -190,6 +184,9 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
                     groupId = groupId,
                 )
             )
+            if (habit != null) pastEdits.forEach { (day, amount) ->
+                if (amount == null) repo.unmarkDay(habit, day) else repo.markDay(habit, amount, day)
+            }
             onSaved(if (habit == null) "🔁 Rutin eklendi" else "Kaydedildi")
         } else {
             val base = todo ?: Todo(text = "", createdAt = 0)
@@ -242,7 +239,17 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            // ---- Ne zaman? ----
+            if (habit != null) {
+                val saved = logs[habit.id].orEmpty()
+                val marked = (saved - pastEdits.keys).associateWith { 0 } +
+                    pastEdits.mapNotNull { (day, n) -> n?.let { day to it } }
+                PastDays(habit, today, marked) { day, n ->
+                    // Kayıtlı işareti kaldırıp yeniden koymadıkça eski miktarı korunur.
+                    if (n == null && day !in saved) pastEdits.remove(day) else pastEdits[day] = n
+                }
+                PauseOptions(habit, today, pause) { pause = it }
+            }
+
             if (habit == null) {
                 Label("Ne zaman?")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -283,7 +290,6 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
                 )
             }
 
-            // ---- Grup (sadece rutinlerde) ----
             if (whenMode == When.REPEAT) {
                 Label("🗂 Grup")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -297,7 +303,6 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
                 )
             }
 
-            // ---- Nasıl takip edilsin? ----
             Label("Nasıl takip edilsin?")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 whenMode.tracks().forEach { t ->
@@ -346,7 +351,6 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
                 }
             }
 
-            // ---- Ortalama süre (sadece rutinlerde) ----
             if (whenMode == When.REPEAT) {
                 Label("⏱ Ortalama süre")
                 OutlinedTextField(
@@ -362,7 +366,6 @@ fun AddSheet(target: AddTarget, onDismiss: () -> Unit, onSaved: (String) -> Unit
                 Hint("İsteğe bağlı. Bugün ekranında rutinin altında görünür.")
             }
 
-            // ---- Saat kaçta? ----
             Label("⏰ Saat kaçta yapacaksın?")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(reminder == null, { reminder = null }, { Text("Saat yok") })

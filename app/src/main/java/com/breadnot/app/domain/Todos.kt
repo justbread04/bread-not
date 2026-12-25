@@ -3,16 +3,9 @@ package com.breadnot.app.domain
 import com.breadnot.app.data.Todo
 import java.time.LocalDate
 
-/** Bir görevin Bugün ekranındaki yeri. */
 enum class TodoBucket { OVERDUE, TODAY, UPCOMING, DONE_TODAY, HIDDEN }
 
 object Todos {
-    /**
-     *  - Bitmiş: bugün bittiyse üstü çizili görünür, yoksa gizlenir.
-     *  - Başlangıç günü gelmediyse "Yaklaşan".
-     *  - Son günü geçtiyse "Gecikti" (bitirene kadar Bugün'de kalır).
-     *  - Diğerleri Bugün.
-     */
     fun bucket(t: Todo, today: LocalDate): TodoBucket {
         val day = today.toEpochDay()
         return when {
@@ -23,7 +16,11 @@ object Todos {
         }
     }
 
-    /** Bugün girilen miktar. */
+    fun postponed(t: Todo, today: LocalDate): Todo {
+        val tomorrow = today.toEpochDay() + 1
+        return t.copy(dueDay = tomorrow, startDay = if (t.isProgress) t.startDay else tomorrow)
+    }
+
     fun todayAmount(t: Todo, today: LocalDate): Int =
         if (t.amountDay == today.toEpochDay()) t.dayAmount else 0
 
@@ -42,14 +39,11 @@ object Todos {
         return (remaining + days - 1) / days
     }
 
-    /** Günlük pay bugün doldu mu? (Görev listede kalır, bugün için "bitti" sayılır.) */
     fun dailyDone(t: Todo, today: LocalDate): Boolean =
         dailyQuota(t, today)?.let { todayAmount(t, today) >= it } ?: false
 
-    /** Bugün için bitmiş sayılır mı: görevin kendisi bitti ya da günlük payı doldu. */
     fun doneForToday(t: Todo, today: LocalDate): Boolean = t.done || dailyDone(t, today)
 
-    /** "Bugün son gün", "2 gün kaldı", "3 gün gecikti" gibi kısa açıklama. Tarihsizse null. */
     fun dueText(t: Todo, today: LocalDate): String? {
         val day = today.toEpochDay()
         val due = t.dueDay ?: return null

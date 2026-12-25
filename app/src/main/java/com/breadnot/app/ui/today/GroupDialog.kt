@@ -5,9 +5,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,10 +32,6 @@ import com.breadnot.app.ui.Hint
 
 private val EMOJIS = listOf("💊", "🏋️", "📚", "🧘", "💧", "🍎", "🧠", "🌙", "☀️", "🏃", "🎵", "✍️", "🧹", "💼", "❤️", "🌱")
 
-/**
- * Rutin grubu ekleme/düzenleme: hazır listeden emoji ve başlık.
- * [onDelete] verilirse (düzenlemede) "Grubu sil" de görünür.
- */
 @Composable
 fun GroupDialog(
     group: RoutineGroup?,
@@ -52,7 +48,6 @@ fun GroupDialog(
         title = { Text(if (group == null) "Yeni grup" else "Grubu düzenle") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                // 8'erli iki düzgün satır.
                 EMOJIS.chunked(8).forEach { row ->
                     Row(Modifier.fillMaxWidth()) {
                         row.forEach { e ->

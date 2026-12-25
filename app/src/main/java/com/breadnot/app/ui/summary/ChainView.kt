@@ -31,23 +31,17 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** Halka yarıçapı ve kenar payı, ilmek yarıçapına oranla. */
 private const val RING = 0.088f
 private const val MARGIN = 0.16f
 private const val HALF_W = 1f + MARGIN
 private const val HALF_H = Chain.HALF_LENGTH + MARGIN
 
-/**
- * Yılın zinciri. [detailed] = dik kum saati (tarihler, aylar ve 5-7. gün çizgileriyle);
- * değilse yatık sonsuzluk işareti. [current] bu haftanın pazartesisi, çerçeveyle belirtilir.
- */
 @Composable
 fun ChainView(rings: List<Ring>, current: LocalDate, detailed: Boolean, modifier: Modifier = Modifier) {
     val palette = LocalPalette.current
     val fill = AppColors.goalColor
     val measurer = rememberTextMeasurer(cacheSize = 80)
     val spots = remember(rings.size, detailed) {
-        // Yatık hali, dik şeklin sola çevrilmiş hali: zincir önce sol ilmeği dolaşır.
         Chain.spots(rings.size).map { if (detailed) it else RingSpot(it.y, -it.x, it.outY, -it.outX) }
     }
     val summary = "${rings.count { it.closed }} / ${rings.size} halka kapandı"
@@ -71,7 +65,6 @@ fun ChainView(rings: List<Ring>, current: LocalDate, detailed: Boolean, modifier
     }
 }
 
-/** Açıklama satırındaki tek halka. */
 @Composable
 fun RingSample(ring: Ring, modifier: Modifier = Modifier) {
     val palette = LocalPalette.current
@@ -103,11 +96,9 @@ private fun DrawScope.drawRays(count: Int, at: Offset, r: Float, out: Offset, co
     drawLine(color, at + dir * (r * 1.3f), at + dir * (r * 1.6f), r * 0.17f, StrokeCap.Round)
 }
 
-/** Ay adı, ayın ilk halkasının iç tarafına yazılır. */
 private fun DrawScope.drawMonth(m: TextMeasurer, day: LocalDate, spot: RingSpot, first: Boolean, unit: Float, color: Color) {
     val name = day.month.getDisplayName(java.time.format.TextStyle.FULL, TR).uppercase(TR)
     val textPx = unit * 0.068f
-    // Harf başına yaklaşık genişlik; yazı halkaya değmeyecek kadar içeri kaydırılır.
     val halfWidth = name.length * textPx * 0.36f
     val at = center + when {
         first -> Offset(unit * 0.2f + halfWidth, 0f)
@@ -121,7 +112,6 @@ private fun DrawScope.drawMonth(m: TextMeasurer, day: LocalDate, spot: RingSpot,
     drawCentered(m, name, at, textPx, color, FontWeight.Bold)
 }
 
-/** Yazı şekille birlikte ölçeklenir ([px]); telefonun yazı boyutu halkaları taşırmaz. */
 private fun DrawScope.drawCentered(m: TextMeasurer, text: String, at: Offset, px: Float, color: Color, weight: FontWeight = FontWeight.Medium) {
     val layout = m.measure(text, TextStyle(color = color, fontSize = px.toSp(), fontWeight = weight), softWrap = false, maxLines = 1)
     drawText(layout, topLeft = at - Offset(layout.size.width / 2f, layout.size.height / 2f))

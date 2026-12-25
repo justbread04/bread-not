@@ -39,14 +39,13 @@ import com.breadnot.app.data.Goal
 import com.breadnot.app.domain.Fmt
 import com.breadnot.app.ui.ConfirmDialog
 import com.breadnot.app.ui.DayPickerDialog
-import com.breadnot.app.ui.repository
 import com.breadnot.app.ui.Hint
 import com.breadnot.app.ui.Label
+import com.breadnot.app.ui.repository
 import com.breadnot.app.ui.today.UnitChips
-import kotlinx.coroutines.launch
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
-/** Hedef ekleme/düzenleme. Zorunlu olan tek şey ad; son tarih, sayı ve bağlı rutinler isteğe bağlı. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun GoalSheet(goal: Goal?, onDismiss: () -> Unit, onSaved: (id: Long, message: String) -> Unit) {
@@ -100,7 +99,6 @@ fun GoalSheet(goal: Goal?, onDismiss: () -> Unit, onSaved: (id: Long, message: S
             )
             Hint("Aşağıdakiler isteğe bağlı. Doldurmadığın alan kartta hiç görünmez.")
 
-            // ---- Son tarih ----
             Label("📅 Son tarih")
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedButton(onClick = { pickDate = true }) {
@@ -109,7 +107,6 @@ fun GoalSheet(goal: Goal?, onDismiss: () -> Unit, onSaved: (id: Long, message: S
                 if (due != null) TextButton(onClick = { due = null }) { Text("Kaldır") }
             }
 
-            // ---- Sayı ----
             Label("🔢 Sayı")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
@@ -133,7 +130,6 @@ fun GoalSheet(goal: Goal?, onDismiss: () -> Unit, onSaved: (id: Long, message: S
             UnitChips(unit) { unit = it }
             Hint("Kartta “120 / 300 sayfa” diye görünür. Hedefin detayından “+ Ekle” ile girersin; bağlı rutine Bugün'de girdiğin miktar da eklenir.")
 
-            // ---- Bağlı rutinler ----
             Label("🔁 Bağlı rutin")
             if (habits.isEmpty()) {
                 Hint("Henüz rutinin yok. Bugün ekranında Ekle → 🔁 Tekrarlı ile ekleyip sonra buradan bağlayabilirsin.")

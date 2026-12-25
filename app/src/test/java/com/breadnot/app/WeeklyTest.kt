@@ -2,16 +2,15 @@ package com.breadnot.app
 
 import com.breadnot.app.data.Frequency
 import com.breadnot.app.data.Habit
-import com.breadnot.app.data.LogKind
 import com.breadnot.app.domain.DayMark.DONE
 import com.breadnot.app.domain.DayMark.MISSED
 import com.breadnot.app.domain.DayMark.OFF
 import com.breadnot.app.domain.DayMark.PENDING
 import com.breadnot.app.domain.Weekly
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import java.time.LocalDate
 
 class WeeklyTest {
     // Çarşamba; hafta 7 Aralık Pazartesi başlar.
@@ -20,7 +19,7 @@ class WeeklyTest {
     private val m = monday.toEpochDay()
     private fun habit(id: Long, f: Frequency = Frequency.DAILY, interval: Int = 1, times: Int = 3, minutes: Int = 0, created: Long = m - 30) =
         Habit(id = id, name = "R$id", frequency = f, intervalDays = interval, timesPerWeek = times, minutes = minutes, createdDay = created)
-    private fun done(vararg days: Int) = days.associate { (m + it) to LogKind.DONE }
+    private fun done(vararg days: Int) = days.map { m + it }.toSet()
 
     @Test fun dailyMarksAndCounts() {
         val w = Weekly.routineWeek(habit(1), done(0, 2), emptyMap(), monday, today)
@@ -52,7 +51,7 @@ class WeeklyTest {
 
     @Test fun pastWeekIsFullyEvaluated() {
         val prev = monday.minusWeeks(1)
-        val w = Weekly.routineWeek(habit(1), (0..6).associate { (prev.toEpochDay() + it) to LogKind.DONE }, emptyMap(), prev, today)
+        val w = Weekly.routineWeek(habit(1), (0..6).map { prev.toEpochDay() + it }.toSet(), emptyMap(), prev, today)
         assertEquals(7, w.done)
         assertEquals(7, w.planned)
     }

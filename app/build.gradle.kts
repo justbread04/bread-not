@@ -16,8 +16,8 @@ android {
         applicationId = "com.breadnot.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 16
-        versionName = "1.9.1"
+        versionCode = 17
+        versionName = "2.0.0"
     }
 
     // keystore.properties git'e girmez; yoksa release APK imzasız kalır.

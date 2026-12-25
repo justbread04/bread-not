@@ -9,17 +9,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Küçük ayarlar: görünüm tercihleri ve bildirim tekrarını önleme kayıtları. */
 class Prefs(context: Context) {
     private val sp = context.getSharedPreferences("breadnot", Context.MODE_PRIVATE)
-
-    init {
-        // Kaldırılan özelliklerden (bütçe, not tekrarı) kalan ayarları temizle.
-        val stale = listOf("budget", "n_review").filter(sp::contains)
-        if (stale.isNotEmpty()) sp.edit { stale.forEach { remove(it) } }
-    }
-
-    // ---------------- Görünüm ----------------
 
     private val lightPalette = load("palette_light", Palette.DEFAULT_LIGHT)
     private val darkPalette = load("palette_dark", Palette.DEFAULT_DARK)
@@ -29,7 +20,6 @@ class Prefs(context: Context) {
     val themeMode: StateFlow<ThemeMode> = mode.asStateFlow()
     val textSize: StateFlow<TextSize> = size.asStateFlow()
 
-    /** Açık ya da koyu tema için seçili palet. */
     fun palette(dark: Boolean): StateFlow<Palette> = (if (dark) darkPalette else lightPalette).asStateFlow()
 
     fun setPalette(p: Palette) =
@@ -46,11 +36,8 @@ class Prefs(context: Context) {
         flow.value = value
     }
 
-    // ---------------- Zincirim ----------------
-
     private val chain = MutableStateFlow(sp.getLong("chain_habit", 0L))
 
-    /** Özet'teki yıllık zincirde gösterilen rutin. 0 = seçilmedi (ilk rutin gösterilir). */
     val chainHabit: StateFlow<Long> = chain.asStateFlow()
 
     fun setChainHabit(id: Long) {
@@ -58,9 +45,6 @@ class Prefs(context: Context) {
         chain.value = id
     }
 
-    // ---------------- Bildirimler ----------------
-
-    /** Aynı bildirimin aynı gün iki kez gönderilmesini engeller. */
     fun shouldNotify(tag: String, day: Long): Boolean {
         val key = "n_$tag"
         if (sp.getLong(key, -1) == day) return false

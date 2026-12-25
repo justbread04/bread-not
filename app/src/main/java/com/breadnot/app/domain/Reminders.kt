@@ -2,21 +2,14 @@ package com.breadnot.app.domain
 
 import com.breadnot.app.data.Frequency
 import com.breadnot.app.data.Habit
-import com.breadnot.app.data.LogKind
 import com.breadnot.app.data.Todo
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-/** Bildirim başlığı ve metni. */
 data class ReminderText(val title: String, val text: String)
 
-/**
- * "Saat kaçta yapacaksın?" hatırlatmaları: seçilen saatte iş hâlâ yapılmadıysa
- * işin adına göre yazılmış, her gün farklı bir cümleyle tek bildirim.
- */
 object Reminders {
 
-    /** İşin adından tahmin edilen tür; mesajın tonunu belirler. */
     private class Kind(val emoji: String, val keys: List<String>, val lines: List<String>)
 
     // Sıra önemli: "ödev" ders sayılmalı, "öde" (ödeme) değil.
@@ -112,10 +105,6 @@ object Reminders {
         }
     }
 
-    /**
-     * [name] için mesaj. [seed] (iş kimliği) ve [day] her gün farklı cümle seçer.
-     * [streak] > 0 ise rutinin serisi hatırlatılır.
-     */
     fun message(name: String, emoji: String?, seed: Long, day: Long, streak: Int = 0): ReminderText {
         val kind = kindOf(name)
         val icon = kind?.emoji ?: emoji?.takeIf { it.isNotBlank() && it != "🔥" } ?: "⏰"
@@ -126,19 +115,16 @@ object Reminders {
         return ReminderText("$icon ${titles[t].format(name.trim())}", lines[i] + streakLine)
     }
 
-    /** Görev bugün hatırlatılmalı mı: saati var, başladı ve bugün için bitmedi. */
     fun todoPending(t: Todo, today: LocalDate): Boolean =
         t.reminderMinute != null && t.startDay <= today.toEpochDay() && !Todos.doneForToday(t, today)
 
-    /** Rutin bugün hatırlatılmalı mı: saati var, bugün planlı ve yapılmadı. */
-    fun habitPending(h: Habit, logs: Map<Long, LogKind>, today: LocalDate): Boolean {
+    fun habitPending(h: Habit, logs: Set<Long>, today: LocalDate): Boolean {
         if (h.reminderMinute == null) return false
         val info = Streaks.compute(h, logs, today)
         if (info.doneToday || !info.scheduledToday) return false
         return !(h.frequency == Frequency.WEEKLY && info.doneThisWeek >= h.timesPerWeek)
     }
 
-    /** Verilen dakikalardan [now]'dan sonraki ilk saat (bugün geçtiyse yarın). Hiç yoksa null. */
     fun nextTrigger(minutes: Collection<Int>, now: LocalDateTime): LocalDateTime? =
         minutes.distinct().map { m ->
             val at = now.toLocalDate().atTime(m / 60, m % 60)

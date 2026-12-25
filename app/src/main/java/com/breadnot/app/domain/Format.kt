@@ -13,13 +13,14 @@ object Fmt {
         maximumFractionDigits = 1
     }
 
-    /** 12 ya da 12,5 (en fazla bir ondalık). */
     fun decimal(value: Double): String = decimal.format(value)
 
     private val dayFmt = DateTimeFormatter.ofPattern("d MMMM EEEE", TR)
+    private val dateFmt = DateTimeFormatter.ofPattern("d MMMM", TR)
     private val shortFmt = DateTimeFormatter.ofPattern("d MMM", TR)
 
     fun dayLong(day: LocalDate): String = dayFmt.format(day)
+    fun date(day: LocalDate): String = dateFmt.format(day)
     fun dayShort(day: LocalDate): String = shortFmt.format(day)
 
     fun time(minute: Int): String = "%02d:%02d".format(minute / 60, minute % 60)

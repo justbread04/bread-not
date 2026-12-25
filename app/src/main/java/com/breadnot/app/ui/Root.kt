@@ -6,8 +6,10 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,13 +21,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavType
-import androidx.navigation.navArgument
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.breadnot.app.data.Goal
 import com.breadnot.app.ui.goals.GoalDetailScreen
 import com.breadnot.app.ui.goals.GoalSheet
@@ -38,7 +40,6 @@ import com.breadnot.app.ui.today.AddTarget
 import com.breadnot.app.ui.today.TodayScreen
 import kotlinx.coroutines.launch
 
-/** Hedef ekleme/düzenleme penceresi: goal == null ise yeni hedef. */
 private data class GoalEdit(val goal: Goal?)
 
 private data class Tab(val route: String, val emoji: String, val label: String)
@@ -63,7 +64,6 @@ fun BreadNotRoot(pendingRoute: String?, onRouteHandled: () -> Unit) {
 
     LaunchedEffect(pendingRoute) {
         if (pendingRoute != null) {
-            // Eski bildirimler "habits"/"review" açabilir: hepsi artık Bugün'de.
             nav.goTab(if (tabs.any { it.route == pendingRoute }) pendingRoute else "today")
             onRouteHandled()
         }
@@ -108,7 +108,18 @@ fun BreadNotRoot(pendingRoute: String?, onRouteHandled: () -> Unit) {
             startDestination = "today",
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) {
-            composable("today") { TodayScreen(onEdit = { sheet = it }, onSettings = openSettings) }
+            composable("today") {
+                TodayScreen(
+                    onEdit = { sheet = it },
+                    onSettings = openSettings,
+                    onUndoable = { msg, undo ->
+                        scope.launch {
+                            val result = snackbar.showSnackbar(msg, actionLabel = "Geri al", duration = SnackbarDuration.Short)
+                            if (result == SnackbarResult.ActionPerformed) undo()
+                        }
+                    },
+                )
+            }
             composable("goals") { GoalsScreen(onOpen = openGoal, onSettings = openSettings) }
             composable("goal/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
                 GoalDetailScreen(
