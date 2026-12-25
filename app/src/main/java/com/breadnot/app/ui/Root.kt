@@ -31,6 +31,7 @@ import com.breadnot.app.ui.goals.GoalDetailScreen
 import com.breadnot.app.ui.goals.GoalSheet
 import com.breadnot.app.ui.goals.GoalsScreen
 import com.breadnot.app.ui.settings.SettingsScreen
+import com.breadnot.app.ui.summary.ChainScreen
 import com.breadnot.app.ui.summary.SummaryScreen
 import com.breadnot.app.ui.today.AddSheet
 import com.breadnot.app.ui.today.AddTarget
@@ -74,10 +75,11 @@ fun BreadNotRoot(pendingRoute: String?, onRouteHandled: () -> Unit) {
             NavigationBar {
                 tabs.forEach { tab ->
                     NavigationBarItem(
-                        selected = route == tab.route || (tab.route == "goals" && route == "goal/{id}"),
+                        selected = route == tab.route || (tab.route == "goals" && route == "goal/{id}") ||
+                            (tab.route == "summary" && route == "chain"),
                         onClick = {
-                            // Ayarlar sekmenin kayıtlı durumuna girmesin; yoksa sekmeye dönünce yine Ayarlar açılır.
-                            if (route == "settings") nav.popBackStack()
+                            // Ayarlar ve Zincirim sekmenin kayıtlı durumuna girmesin; yoksa sekmeye dönünce yine onlar açılır.
+                            if (route == "settings" || route == "chain") nav.popBackStack()
                             nav.goTab(tab.route)
                         },
                         icon = { Text(tab.emoji, fontSize = 20.sp) },
@@ -115,7 +117,8 @@ fun BreadNotRoot(pendingRoute: String?, onRouteHandled: () -> Unit) {
                     onEdit = { goalSheet = GoalEdit(it) },
                 )
             }
-            composable("summary") { SummaryScreen(onSettings = openSettings) }
+            composable("summary") { SummaryScreen(onSettings = openSettings, onChain = { nav.navigate("chain") { launchSingleTop = true } }) }
+            composable("chain") { ChainScreen(onBack = { nav.popBackStack() }) }
             composable("settings") { SettingsScreen(onBack = { nav.popBackStack() }) }
         }
     }

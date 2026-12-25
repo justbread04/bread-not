@@ -25,5 +25,6 @@ _(henüz yok)_
 - v1.7.2: Özet sadeleşti (mesaj, öne çıkanlar ve en uzun seri kaldırıldı)
 - v1.8.0: Göz yormayan 4 yeni renk paleti (Kum ve Adaçayı, Sis Mavisi, Gece Ormanı, Mürekkep ve Lavanta)
 - v1.8.1: "Saat kaçta yapacaksın?" ile tam saatinde işe özel hatırlatma bildirimi, 15 seviyelik yeni rozetler
+- v1.9.0: Özet'e yıllık rutin zinciri (Zincirim): haftada 4 gün yapınca halka kapanır
 
 Ayrıntılar için bkz. [CHANGELOG.md](CHANGELOG.md)

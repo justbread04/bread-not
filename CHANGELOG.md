@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## v1.9.0 (2026-12-25)
+- **⛓️ Zincirim:** Özet'e yıllık zincir eklendi. Her halka bir hafta; rutin haftada 4 gün yapılınca halka kapanıp boyanır, 5-7. günler halkanın dışına çizgi ekler. Yarım kalan hafta yarım kalır.
+- Özet'teki kart zinciri sonsuzluk işareti olarak gösterir; dokununca tarihli ve aylı kum saati ekranı açılır. Rutin ve yıl oradan seçilir, seçilen rutin hatırlanır.
+- Halkalar Bugün'deki işaretlerden kendiliğinden dolar, geçmiş kayıtlar da görünür. Haftada 4 günden az planlı rutinlerde halka, planlı günlerin hepsi yapılınca kapanır. Dondurulan günler halkayı doldurmaz.
+
 ## v1.8.1 (2026-12-21)
 - **🏅 Yeni rozetler:** Özet'teki rozetler 15 seviyelik yeni görsellerle değişti: İlk İz, Ritim, Kalıp, Karat, Monolit, Mutlak, Eksen, Matris, Prizma, Çelik, Zirve, Kronos, Kadran, Öz, Sonsuz. Seviyeler en uzun rutin serine göre açılır (1, 3, 7, 14, 21, 30, 45, 60, 90, 120, 180, 240, 300, 365, 500 gün); kilitli olanlar gri görünür. Başlığın altında sonraki seviyeye kaç gün kaldığı yazar.
 - **⏰ Saat kaçta yapacaksın?** Artık hem görevlerde hem rutinlerde Ekle sayfasında saat sorulur: Saat yok, 08:00, 09:00, 12:00, 18:00, 21:00 ya da 🕐 Başka saat.

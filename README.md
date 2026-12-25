@@ -34,6 +34,7 @@ Fikir basit: uygulamayı açtığında **Bugün** ekranı sana ne yapman gerekti
 
 ### 📊 Özet
 - **‹ Bu hafta ›**: oklarla geçmiş haftalara bakılabilir
+- **⛓️ Zincirim**: seçtiğin rutinin yıllık zinciri. Her halka bir hafta; haftada 4 gün yapınca halka kapanır. Karta dokununca tarihli büyük hali açılır. (Fikir: Barış Özcan'ın "Zinciri Kırma" takvimi, [barisozcan.com](https://barisozcan.com))
 - **📋 Rutin karnesi**: her rutin için Pzt–Paz noktaları (● yaptın, ○ kaçırdın), "yapılan / planlı" ve grup yüzdesi
 - Miktarlı rutinlerde haftalık toplam ve günlük ortalama ("Bu hafta 100 şınav · günde ort. 33,3 · ▲ +5")
 - **⏱ Rutinlere ayırdığın süre**

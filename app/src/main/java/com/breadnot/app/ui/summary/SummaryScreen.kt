@@ -191,9 +191,10 @@ class SummaryViewModel(repo: Repository) : ViewModel() {
 }
 
 @Composable
-fun SummaryScreen(onSettings: () -> Unit) {
+fun SummaryScreen(onSettings: () -> Unit, onChain: () -> Unit) {
     val vm = appViewModel { SummaryViewModel(it) }
     val s by vm.state.collectAsStateWithLifecycle()
+    val chain by appViewModel { ChainViewModel(it) }.state.collectAsStateWithLifecycle()
     val report = s.report
 
     LazyColumn(
@@ -206,6 +207,7 @@ fun SummaryScreen(onSettings: () -> Unit) {
         }
         item { StatsCard(s.stats) }
         if (report != null && s.showTime) item { TimeCard(report) }
+        chain?.let { item(key = "zincir") { ChainCard(it, onChain) } }
         if (s.groups.isNotEmpty()) {
             item {
                 Column(Modifier.padding(top = 8.dp)) {
@@ -259,7 +261,7 @@ private fun WeekHeader(s: SummaryState, onBack: () -> Unit, onNext: () -> Unit, 
 }
 
 @Composable
-private fun Arrow(text: String, enabled: Boolean) = Text(
+internal fun Arrow(text: String, enabled: Boolean) = Text(
     text,
     fontSize = 30.sp,
     color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,

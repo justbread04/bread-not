@@ -46,6 +46,18 @@ class Prefs(context: Context) {
         flow.value = value
     }
 
+    // ---------------- Zincirim ----------------
+
+    private val chain = MutableStateFlow(sp.getLong("chain_habit", 0L))
+
+    /** Özet'teki yıllık zincirde gösterilen rutin. 0 = seçilmedi (ilk rutin gösterilir). */
+    val chainHabit: StateFlow<Long> = chain.asStateFlow()
+
+    fun setChainHabit(id: Long) {
+        sp.edit { putLong("chain_habit", id) }
+        chain.value = id
+    }
+
     // ---------------- Bildirimler ----------------
 
     /** Aynı bildirimin aynı gün iki kez gönderilmesini engeller. */
